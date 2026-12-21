@@ -70,7 +70,7 @@ class RecipeRepositoryTest {
     }
 
     @Test
-    fun `an unknown id becomes a not-found failure`() = runTest {
+    fun `a not-found error from the API becomes a failure`() = runTest {
         val repository = RecipeRepository(apiReturning(RISOTTO_DTO))
 
         val result = repository.getRecipe("missing")
