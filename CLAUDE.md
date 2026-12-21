@@ -35,7 +35,8 @@ Run all three before proposing a commit.
 - Do not invent facts in commit messages, comments or docs: state only what
   was verified (build output, test results).
 - Keep the scope to what the challenge asks for. No multi-module setup or
-  layers that a three-screen app does not need.
+  layers that a two-screen app (recipe list with search, recipe detail)
+  does not need.
 
 ## Conventions
 
@@ -47,7 +48,8 @@ Run all three before proposing a commit.
 
 ## Architecture
 
-Decided in Phase 1. Follow these; propose a change instead of deviating.
+These decisions are settled. Follow them, and propose a change instead of
+deviating.
 
 ### Layers
 
@@ -77,7 +79,8 @@ FakeRecipeApi (assets JSON)
   ViewModel, the text is debounced (~300 ms) and `mapLatest` cancels the
   previous request.
 - The exact matching rules (case, all vs any ingredient, servings exact vs
-  minimum) are defined by the Phase 2 test cases.
+  minimum) are defined by the `FakeRecipeApi` unit tests. Agree on a rule
+  change with the human and update its test before changing the code.
 
 ### Presentation: MVVM with a single UI state
 
