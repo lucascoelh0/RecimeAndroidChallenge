@@ -8,6 +8,7 @@ import kotlinx.serialization.SerializationException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The search rules of the recipes endpoint. These tests are the specification:
@@ -233,6 +234,48 @@ class FakeRecipeApiTest {
                 .exceptionOrNull()
             assertTrue(error is SerializationException)
         }
+    }
+
+    @Test
+    fun `the JSON is loaded and parsed once across calls`() = runTest {
+        var loads = 0
+        val api = FakeRecipeApi(
+            loadJson = { loads++; FIXTURE },
+            ioDispatcher = StandardTestDispatcher(testScheduler),
+        )
+
+        api.searchRecipes(SearchQuery())
+        api.searchRecipes(SearchQuery(text = "rice"))
+        api.getRecipe(CONGEE)
+
+        assertEquals(1, loads)
+    }
+
+    @Test
+    fun `a failed load is retried on the next call`() = runTest {
+        var loads = 0
+        val api = FakeRecipeApi(
+            loadJson = { if (loads++ == 0) "{ not json" else FIXTURE },
+            ioDispatcher = StandardTestDispatcher(testScheduler),
+        )
+
+        runCatching { api.searchRecipes(SearchQuery()) }
+
+        assertEquals(ALL, api.searchRecipes(SearchQuery()).map { it.id })
+    }
+
+    @Test
+    fun `every call waits for the simulated latency`() = runTest {
+        val api = FakeRecipeApi(
+            loadJson = { FIXTURE },
+            ioDispatcher = StandardTestDispatcher(testScheduler),
+            latency = 300.milliseconds,
+        )
+
+        api.searchRecipes(SearchQuery())
+        api.getRecipe(CONGEE)
+
+        assertEquals(600L, testScheduler.currentTime)
     }
 
     private companion object {

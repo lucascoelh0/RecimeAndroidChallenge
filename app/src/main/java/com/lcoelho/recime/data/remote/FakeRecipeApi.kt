@@ -4,6 +4,8 @@ import com.lcoelho.recime.data.remote.dto.RecipeDto
 import com.lcoelho.recime.model.SearchQuery
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -23,6 +25,9 @@ class FakeRecipeApi(
     private val json: Json = Json { ignoreUnknownKeys = true },
 ) : RecipeApi {
 
+    private val cacheLock = Mutex()
+    private var cachedRecipes: List<RecipeDto>? = null
+
     override suspend fun getRecipe(id: String): RecipeDto =
         loadRecipes().firstOrNull { it.id == id } ?: throw RecipeNotFoundException(id)
 
@@ -31,9 +36,15 @@ class FakeRecipeApi(
         return loadRecipes().filter(filter::matches)
     }
 
+    /**
+     * Parses the document once and serves later calls from memory; each call still
+     * pays [latency]. A failed parse is not cached, so the next call retries.
+     */
     private suspend fun loadRecipes(): List<RecipeDto> = withContext(ioDispatcher) {
         delay(latency)
-        parseRecipes(loadJson())
+        cacheLock.withLock {
+            cachedRecipes ?: parseRecipes(loadJson()).also { cachedRecipes = it }
+        }
     }
 
     /**
