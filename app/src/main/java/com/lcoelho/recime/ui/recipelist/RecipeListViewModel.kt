@@ -7,6 +7,7 @@ import com.lcoelho.recime.model.Recipe
 import com.lcoelho.recime.model.SearchQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -17,13 +18,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.update
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -71,20 +71,25 @@ class RecipeListViewModel @Inject constructor(
         _uiState.update { it.copy(query = it.query.change()) }
 
     /**
-     * The query to search with: text fields wait for typing to pause, every other
-     * filter applies at once. The first query is not delayed.
+     * The query to search with. A change to the text fields waits for typing to pause;
+     * any other change searches at once with the current text, replacing a pending
+     * text search. The first query is not delayed, and a query equal to the last one
+     * searched is not sent again.
      */
-    private fun searchQueries(): Flow<SearchQuery> {
-        val queries = _uiState.map { it.query }
-        val texts = queries.map { TextInput(it.text, it.instructionsText) }.distinctUntilChanged()
-        val debouncedTexts = merge(texts.take(1), texts.drop(1).debounce(SEARCH_DEBOUNCE))
-        val filters = queries.map { it.copy(text = "", instructionsText = "") }.distinctUntilChanged()
-        return combine(debouncedTexts, filters) { text, filter ->
-            filter.copy(text = text.text, instructionsText = text.instructionsText)
-        }
-    }
+    private fun searchQueries(): Flow<SearchQuery> =
+        _uiState.map { it.query }
+            .distinctUntilChanged()
+            .scan(null as QueryChange?) { last, query -> QueryChange(last?.current, query) }
+            .filterNotNull()
+            .debounce { change -> if (change.isTextOnly) SEARCH_DEBOUNCE else Duration.ZERO }
+            .map { it.current }
+            .distinctUntilChanged()
 
-    private data class TextInput(val text: String, val instructionsText: String)
+    private data class QueryChange(val previous: SearchQuery?, val current: SearchQuery) {
+        val isTextOnly: Boolean
+            get() = previous != null &&
+                previous.copy(text = current.text, instructionsText = current.instructionsText) == current
+    }
 
     private companion object {
         val SEARCH_DEBOUNCE = 300.milliseconds
