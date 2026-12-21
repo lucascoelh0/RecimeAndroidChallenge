@@ -77,7 +77,8 @@ FakeRecipeApi (assets JSON)
   ViewModel or UI.
 - Search runs as the user types: text and filters are combined in the
   ViewModel. Both text fields (free text, instructions text) are debounced
-  (~300 ms); toggles, servings and ingredient changes search at once.
+  (~300 ms); toggles, servings and ingredient changes search at once, with
+  the current text, replacing a pending text search.
   `mapLatest` cancels the previous request.
 - The exact matching rules (case, all vs any ingredient, servings exact vs
   minimum) are defined by the `FakeRecipeApi` unit tests. Agree on a rule
