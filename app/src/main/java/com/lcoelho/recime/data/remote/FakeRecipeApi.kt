@@ -1,12 +1,15 @@
 package com.lcoelho.recime.data.remote
 
 import com.lcoelho.recime.data.remote.dto.RecipeDto
-import com.lcoelho.recime.data.remote.dto.RecipesResponseDto
 import com.lcoelho.recime.model.SearchQuery
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 import kotlin.time.Duration
 
 /**
@@ -30,8 +33,26 @@ class FakeRecipeApi(
 
     private suspend fun loadRecipes(): List<RecipeDto> = withContext(ioDispatcher) {
         delay(latency)
-        json.decodeFromString<RecipesResponseDto>(loadJson()).recipes
+        parseRecipes(loadJson())
     }
+
+    /**
+     * Decodes each recipe on its own so one malformed entry is skipped instead of
+     * failing the whole response. A document without a `recipes` list still fails.
+     */
+    private fun parseRecipes(document: String): List<RecipeDto> {
+        val root = json.parseToJsonElement(document) as? JsonObject
+        val recipes = root?.get("recipes") as? JsonArray
+            ?: throw SerializationException("Response has no \"recipes\" list")
+        return recipes.mapNotNull(::decodeRecipeOrNull)
+    }
+
+    private fun decodeRecipeOrNull(element: JsonElement): RecipeDto? =
+        try {
+            json.decodeFromJsonElement(RecipeDto.serializer(), element)
+        } catch (e: SerializationException) {
+            null
+        }
 }
 
 /** The server-side search rules. FakeRecipeApiTest is their specification. */

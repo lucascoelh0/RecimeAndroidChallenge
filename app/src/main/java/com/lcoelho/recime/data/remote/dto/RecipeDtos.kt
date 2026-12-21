@@ -3,15 +3,10 @@ package com.lcoelho.recime.data.remote.dto
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class RecipesResponseDto(
-    val recipes: List<RecipeDto> = emptyList(),
-)
-
-@Serializable
 data class RecipeDto(
     val id: String,
     val title: String,
-    val description: String = "",
+    val description: String,
     val servings: Int,
     val imageUrl: String? = null,
     val dietaryAttributes: List<String> = emptyList(),

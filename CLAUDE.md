@@ -130,8 +130,9 @@ code does not show:
   would return.
 - Include/exclude filters match on the ingredient `name`. A null quantity
   means "to taste"; the UI formats quantities (0.5 → ½).
-- DTOs tolerate bad data. Dietary attributes arrive as strings; the
-  repository drops unknown values instead of failing.
+- Bad data degrades, it does not crash: `FakeRecipeApi` skips a malformed
+  recipe and returns the rest (a response without a `recipes` list fails),
+  and the repository drops unknown dietary attributes.
 - The repository returns `Result` and never swallows `CancellationException`.
 - `imageUrl` points to TheMealDB images (matched by dish; recipe text is our
   own). Images load with Coil, with a placeholder and a fallback for errors and

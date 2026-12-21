@@ -210,6 +210,31 @@ class FakeRecipeApiTest {
         assertTrue(error is SerializationException)
     }
 
+    @Test
+    fun `a malformed recipe is skipped and the others are returned`() = runTest {
+        val json = """
+            {
+              "recipes": [
+                { "id": "ok", "title": "Valid", "description": "Fine.", "servings": 2 },
+                { "id": "no-servings", "title": "Broken", "description": "No servings." },
+                { "id": "no-description", "title": "Broken", "servings": 2 },
+                "not a recipe"
+              ]
+            }
+        """.trimIndent()
+
+        assertEquals(listOf("ok"), api(json).searchRecipes(SearchQuery()).map { it.id })
+    }
+
+    @Test
+    fun `a response without a recipes list throws SerializationException`() = runTest {
+        for (document in listOf("""{ "items": [] }""", "[]")) {
+            val error = runCatching { api(json = document).searchRecipes(SearchQuery()) }
+                .exceptionOrNull()
+            assertTrue(error is SerializationException)
+        }
+    }
+
     private companion object {
         const val RISOTTO = "risotto"
         const val CURRY = "curry"
