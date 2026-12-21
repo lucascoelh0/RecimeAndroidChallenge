@@ -1,4 +1,4 @@
-package com.lcoelho.myapplication
+package com.lcoelho.recime
 
 import org.junit.Test
 

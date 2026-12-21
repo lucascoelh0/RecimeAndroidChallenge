@@ -1,4 +1,4 @@
-package com.lcoelho.myapplication.ui.theme
+package com.lcoelho.recime.ui.theme
 
 import android.app.Activity
 import android.os.Build
