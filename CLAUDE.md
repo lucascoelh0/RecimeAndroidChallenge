@@ -48,7 +48,8 @@ Run all three before proposing a commit.
 
 ## Architecture
 
-Decided by the human. Follow these; propose a change instead of deviating.
+These decisions are settled. Follow them, and propose a change instead of
+deviating.
 
 ### Layers
 
