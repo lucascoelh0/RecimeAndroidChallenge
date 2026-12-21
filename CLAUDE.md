@@ -134,5 +134,6 @@ com.lcoelho.recime
 - Domain models (`model/`) have no nullable fields beyond the optional ones
   above.
 - A `VEGAN` recipe also matches the vegetarian filter.
-- Images load with Coil, with a placeholder and a fallback for errors and
+- `imageUrl` points to TheMealDB images (matched by dish; recipe text is our
+  own). Images load with Coil, with a placeholder and a fallback for errors and
   offline use.

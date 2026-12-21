@@ -1,0 +1,387 @@
+{
+  "recipes": [
+    {
+      "id": "r-001",
+      "title": "Chickpea Fajitas",
+      "description": "Smoky spiced chickpeas and peppers wrapped in warm tortillas.",
+      "servings": 4,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/tvtxpq1511464705.jpg",
+      "dietaryAttributes": ["vegan", "dairy_free"],
+      "ingredients": [
+        { "name": "chickpeas", "quantity": 400, "unit": "g" },
+        { "name": "red bell pepper", "quantity": 2, "unit": null },
+        { "name": "red onion", "quantity": 1, "unit": null },
+        { "name": "smoked paprika", "quantity": 2, "unit": "tsp" },
+        { "name": "ground cumin", "quantity": 1, "unit": "tsp" },
+        { "name": "olive oil", "quantity": 2, "unit": "tbsp" },
+        { "name": "flour tortillas", "quantity": 8, "unit": null },
+        { "name": "lime", "quantity": 1, "unit": null }
+      ],
+      "instructions": [
+        "Drain and rinse the chickpeas, then pat them dry.",
+        "Slice the peppers and onion into thin strips.",
+        "Fry the vegetables in olive oil over high heat until charred at the edges.",
+        "Add the chickpeas, paprika and cumin and cook for 5 minutes, stirring often.",
+        "Squeeze over the lime and serve in warm tortillas."
+      ]
+    },
+    {
+      "id": "r-002",
+      "title": "Vegan Lasagna",
+      "description": "Layers of pasta, lentil and tomato ragù and a creamy cashew sauce.",
+      "servings": 6,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/rvxxuy1468312893.jpg",
+      "dietaryAttributes": ["vegan", "dairy_free"],
+      "ingredients": [
+        { "name": "lasagna sheets", "quantity": 250, "unit": "g" },
+        { "name": "green lentils", "quantity": 200, "unit": "g" },
+        { "name": "chopped tomatoes", "quantity": 800, "unit": "g" },
+        { "name": "onion", "quantity": 1, "unit": null },
+        { "name": "garlic", "quantity": 3, "unit": "cloves" },
+        { "name": "cashews", "quantity": 150, "unit": "g" },
+        { "name": "spinach", "quantity": 200, "unit": "g" },
+        { "name": "olive oil", "quantity": 2, "unit": "tbsp" }
+      ],
+      "instructions": [
+        "Soak the cashews in hot water for 30 minutes, then blend with fresh water until smooth.",
+        "Soften the onion and garlic in olive oil, add the lentils and tomatoes and simmer for 25 minutes.",
+        "Wilt the spinach and stir it through the ragù.",
+        "Layer ragù, lasagna sheets and cashew sauce in a baking dish, finishing with sauce.",
+        "Bake in the oven at 190°C for 40 minutes until bubbling."
+      ]
+    },
+    {
+      "id": "r-003",
+      "title": "Roast Fennel and Aubergine Paella",
+      "description": "A one-pan rice dish with roasted vegetables, saffron and lemon.",
+      "servings": 4,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/1520081754.jpg",
+      "dietaryAttributes": ["vegan", "dairy_free", "gluten_free"],
+      "ingredients": [
+        { "name": "paella rice", "quantity": 300, "unit": "g" },
+        { "name": "fennel", "quantity": 1, "unit": null },
+        { "name": "aubergine", "quantity": 1, "unit": null },
+        { "name": "red bell pepper", "quantity": 1, "unit": null },
+        { "name": "vegetable stock", "quantity": 1, "unit": "l" },
+        { "name": "saffron", "quantity": null, "unit": null },
+        { "name": "garlic", "quantity": 2, "unit": "cloves" },
+        { "name": "lemon", "quantity": 1, "unit": null },
+        { "name": "olive oil", "quantity": 3, "unit": "tbsp" }
+      ],
+      "instructions": [
+        "Roast the fennel, aubergine and pepper in the oven at 200°C for 25 minutes.",
+        "Fry the garlic in olive oil in a wide pan, then stir in the rice.",
+        "Add the saffron to the hot stock and pour it over the rice.",
+        "Simmer without stirring for 20 minutes until the stock is absorbed.",
+        "Top with the roasted vegetables and serve with lemon wedges."
+      ]
+    },
+    {
+      "id": "r-004",
+      "title": "Vegan Chocolate Cake",
+      "description": "A moist, rich chocolate sponge made without eggs or butter.",
+      "servings": 8,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/qxutws1486978099.jpg",
+      "dietaryAttributes": ["vegan", "dairy_free"],
+      "ingredients": [
+        { "name": "plain flour", "quantity": 250, "unit": "g" },
+        { "name": "sugar", "quantity": 200, "unit": "g" },
+        { "name": "cocoa powder", "quantity": 50, "unit": "g" },
+        { "name": "baking soda", "quantity": 1, "unit": "tsp" },
+        { "name": "oat milk", "quantity": 300, "unit": "ml" },
+        { "name": "vegetable oil", "quantity": 80, "unit": "ml" },
+        { "name": "cider vinegar", "quantity": 1, "unit": "tbsp" },
+        { "name": "salt", "quantity": null, "unit": null }
+      ],
+      "instructions": [
+        "Heat the oven to 180°C and line a 20 cm cake tin.",
+        "Mix the flour, sugar, cocoa, baking soda and a pinch of salt in a bowl.",
+        "Whisk the oat milk, oil and vinegar together, then stir into the dry ingredients.",
+        "Pour into the tin and bake for 35 minutes, until a skewer comes out clean.",
+        "Leave to cool completely before slicing."
+      ]
+    },
+    {
+      "id": "r-005",
+      "title": "Baingan Bharta",
+      "description": "Smoky mashed aubergine cooked with onion, tomato and warm spices.",
+      "servings": 4,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/urtpqw1487341253.jpg",
+      "dietaryAttributes": ["vegan", "dairy_free", "gluten_free"],
+      "ingredients": [
+        { "name": "aubergine", "quantity": 2, "unit": null },
+        { "name": "onion", "quantity": 1, "unit": null },
+        { "name": "tomato", "quantity": 2, "unit": null },
+        { "name": "garlic", "quantity": 3, "unit": "cloves" },
+        { "name": "ginger", "quantity": 1, "unit": "tbsp" },
+        { "name": "garam masala", "quantity": 1, "unit": "tsp" },
+        { "name": "vegetable oil", "quantity": 2, "unit": "tbsp" },
+        { "name": "coriander", "quantity": null, "unit": null }
+      ],
+      "instructions": [
+        "Char the aubergines over an open flame or under a hot grill until the skin blackens.",
+        "Let them cool, peel off the skin and mash the flesh.",
+        "Fry the onion, garlic and ginger in oil until golden.",
+        "Add the tomatoes and garam masala and cook until soft.",
+        "Stir in the mashed aubergine, simmer for 5 minutes and finish with coriander."
+      ]
+    },
+    {
+      "id": "r-006",
+      "title": "Beetroot Soup (Borscht)",
+      "description": "A vibrant beetroot and cabbage soup served with sour cream and dill.",
+      "servings": 6,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/zadvgb1699012544.jpg",
+      "dietaryAttributes": ["vegetarian", "gluten_free"],
+      "ingredients": [
+        { "name": "beetroot", "quantity": 3, "unit": null },
+        { "name": "cabbage", "quantity": 0.25, "unit": null },
+        { "name": "potato", "quantity": 2, "unit": null },
+        { "name": "carrot", "quantity": 1, "unit": null },
+        { "name": "onion", "quantity": 1, "unit": null },
+        { "name": "vegetable stock", "quantity": 1.5, "unit": "l" },
+        { "name": "sour cream", "quantity": 150, "unit": "ml" },
+        { "name": "dill", "quantity": null, "unit": null }
+      ],
+      "instructions": [
+        "Grate the beetroot and carrot and dice the potato and onion.",
+        "Soften the onion and carrot in a large pot, then add the beetroot.",
+        "Pour in the stock, add the potato and simmer for 20 minutes.",
+        "Add the shredded cabbage and simmer for 10 minutes more.",
+        "Serve with a spoonful of sour cream and chopped dill."
+      ]
+    },
+    {
+      "id": "r-007",
+      "title": "Spaghetti alla Carbonara",
+      "description": "The Roman classic: crispy pancetta, egg yolks and pecorino.",
+      "servings": 2,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/llcbn01574260722.jpg",
+      "dietaryAttributes": [],
+      "ingredients": [
+        { "name": "spaghetti", "quantity": 200, "unit": "g" },
+        { "name": "pancetta", "quantity": 100, "unit": "g" },
+        { "name": "egg", "quantity": 3, "unit": null },
+        { "name": "pecorino", "quantity": 50, "unit": "g" },
+        { "name": "black pepper", "quantity": null, "unit": null }
+      ],
+      "instructions": [
+        "Cook the spaghetti in salted boiling water until al dente.",
+        "Fry the pancetta until crisp.",
+        "Whisk the eggs with the grated pecorino and plenty of black pepper.",
+        "Toss the drained pasta with the pancetta off the heat, then stir in the egg mixture with a splash of pasta water until creamy."
+      ]
+    },
+    {
+      "id": "r-008",
+      "title": "Lasagne",
+      "description": "Beef ragù and béchamel baked between sheets of pasta.",
+      "servings": 6,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/wtsvxx1511296896.jpg",
+      "dietaryAttributes": [],
+      "ingredients": [
+        { "name": "lasagna sheets", "quantity": 250, "unit": "g" },
+        { "name": "beef mince", "quantity": 500, "unit": "g" },
+        { "name": "chopped tomatoes", "quantity": 800, "unit": "g" },
+        { "name": "onion", "quantity": 1, "unit": null },
+        { "name": "garlic", "quantity": 2, "unit": "cloves" },
+        { "name": "milk", "quantity": 600, "unit": "ml" },
+        { "name": "butter", "quantity": 50, "unit": "g" },
+        { "name": "plain flour", "quantity": 50, "unit": "g" },
+        { "name": "parmesan", "quantity": 60, "unit": "g" }
+      ],
+      "instructions": [
+        "Brown the beef mince with the onion and garlic.",
+        "Add the tomatoes and simmer for 30 minutes.",
+        "Melt the butter, stir in the flour, then whisk in the milk to make a béchamel.",
+        "Layer ragù, lasagna sheets and béchamel, finishing with béchamel and parmesan.",
+        "Bake in the oven at 180°C for 45 minutes and rest for 10 minutes before serving."
+      ]
+    },
+    {
+      "id": "r-009",
+      "title": "Chicken and Mushroom Hotpot",
+      "description": "Creamy chicken and mushrooms under a crisp layer of sliced potatoes.",
+      "servings": 4,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/uuuspp1511297945.jpg",
+      "dietaryAttributes": [],
+      "ingredients": [
+        { "name": "chicken thighs", "quantity": 600, "unit": "g" },
+        { "name": "mushrooms", "quantity": 250, "unit": "g" },
+        { "name": "potato", "quantity": 4, "unit": null },
+        { "name": "onion", "quantity": 1, "unit": null },
+        { "name": "butter", "quantity": 40, "unit": "g" },
+        { "name": "plain flour", "quantity": 2, "unit": "tbsp" },
+        { "name": "chicken stock", "quantity": 400, "unit": "ml" },
+        { "name": "milk", "quantity": 100, "unit": "ml" },
+        { "name": "thyme", "quantity": null, "unit": null }
+      ],
+      "instructions": [
+        "Brown the chicken pieces in butter and set aside.",
+        "Fry the onion and mushrooms, stir in the flour, then add the stock and milk.",
+        "Return the chicken with the thyme and simmer for 15 minutes.",
+        "Transfer to a baking dish and cover with thinly sliced potatoes.",
+        "Bake in the oven at 200°C for 45 minutes until the potatoes are golden."
+      ]
+    },
+    {
+      "id": "r-010",
+      "title": "Chicken Congee",
+      "description": "Comforting rice porridge with poached chicken, ginger and spring onion.",
+      "servings": 4,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/1529446352.jpg",
+      "dietaryAttributes": ["gluten_free", "dairy_free"],
+      "ingredients": [
+        { "name": "jasmine rice", "quantity": 150, "unit": "g" },
+        { "name": "chicken breast", "quantity": 2, "unit": null },
+        { "name": "chicken stock", "quantity": 2, "unit": "l" },
+        { "name": "ginger", "quantity": 2, "unit": "tbsp" },
+        { "name": "spring onion", "quantity": 3, "unit": null },
+        { "name": "sesame oil", "quantity": 1, "unit": "tsp" },
+        { "name": "salt", "quantity": null, "unit": null }
+      ],
+      "instructions": [
+        "Rinse the rice and bring it to the boil with the stock and sliced ginger.",
+        "Add the chicken breasts and poach for 20 minutes, then remove and shred.",
+        "Simmer the rice for another hour, stirring often, until thick and creamy.",
+        "Season with salt, stir the chicken back in and top with spring onion and sesame oil."
+      ]
+    },
+    {
+      "id": "r-011",
+      "title": "Baked Salmon with Fennel and Tomatoes",
+      "description": "Salmon fillets roasted on a bed of fennel, cherry tomatoes and olives.",
+      "servings": 2,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/1548772327.jpg",
+      "dietaryAttributes": ["gluten_free", "dairy_free"],
+      "ingredients": [
+        { "name": "salmon fillets", "quantity": 2, "unit": null },
+        { "name": "fennel", "quantity": 1, "unit": null },
+        { "name": "cherry tomatoes", "quantity": 200, "unit": "g" },
+        { "name": "black olives", "quantity": 50, "unit": "g" },
+        { "name": "lemon", "quantity": 1, "unit": null },
+        { "name": "olive oil", "quantity": 2, "unit": "tbsp" }
+      ],
+      "instructions": [
+        "Heat the oven to 200°C.",
+        "Toss the sliced fennel in olive oil and roast for 15 minutes.",
+        "Add the tomatoes and olives and lay the salmon on top.",
+        "Squeeze over the lemon and bake for 12 to 15 minutes until the salmon flakes."
+      ]
+    },
+    {
+      "id": "r-012",
+      "title": "Chilli Prawn Linguine",
+      "description": "Quick linguine with garlic prawns, chilli, cherry tomatoes and lemon.",
+      "servings": 2,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/usywpp1511189717.jpg",
+      "dietaryAttributes": ["dairy_free"],
+      "ingredients": [
+        { "name": "linguine", "quantity": 200, "unit": "g" },
+        { "name": "prawns", "quantity": 200, "unit": "g" },
+        { "name": "garlic", "quantity": 2, "unit": "cloves" },
+        { "name": "red chilli", "quantity": 1, "unit": null },
+        { "name": "cherry tomatoes", "quantity": 150, "unit": "g" },
+        { "name": "lemon", "quantity": 0.5, "unit": null },
+        { "name": "olive oil", "quantity": 2, "unit": "tbsp" },
+        { "name": "parsley", "quantity": null, "unit": null }
+      ],
+      "instructions": [
+        "Cook the linguine in salted boiling water.",
+        "Fry the garlic and chilli in olive oil for one minute.",
+        "Add the prawns and tomatoes and cook until the prawns turn pink.",
+        "Toss with the drained pasta, lemon juice and chopped parsley."
+      ]
+    },
+    {
+      "id": "r-013",
+      "title": "Beef and Broccoli Stir-Fry",
+      "description": "Tender strips of beef and broccoli in a glossy soy and ginger sauce.",
+      "servings": 4,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/m0p0j81765568742.jpg",
+      "dietaryAttributes": ["dairy_free"],
+      "ingredients": [
+        { "name": "beef steak", "quantity": 400, "unit": "g" },
+        { "name": "broccoli", "quantity": 1, "unit": null },
+        { "name": "soy sauce", "quantity": 4, "unit": "tbsp" },
+        { "name": "ginger", "quantity": 1, "unit": "tbsp" },
+        { "name": "garlic", "quantity": 2, "unit": "cloves" },
+        { "name": "cornflour", "quantity": 1, "unit": "tbsp" },
+        { "name": "vegetable oil", "quantity": 2, "unit": "tbsp" },
+        { "name": "jasmine rice", "quantity": 300, "unit": "g" }
+      ],
+      "instructions": [
+        "Slice the beef thinly against the grain and toss with half the cornflour.",
+        "Stir-fry the beef in a very hot wok for 2 minutes and set aside.",
+        "Stir-fry the broccoli with the garlic and ginger, adding a splash of water to steam it.",
+        "Mix the soy sauce with the remaining cornflour and a little water, add to the wok with the beef and toss until glossy.",
+        "Serve over steamed jasmine rice."
+      ]
+    },
+    {
+      "id": "r-014",
+      "title": "Breakfast Potatoes",
+      "description": "Crispy pan-fried potatoes with peppers, onion and smoked paprika.",
+      "servings": 3,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/1550441882.jpg",
+      "dietaryAttributes": ["vegan", "dairy_free", "gluten_free"],
+      "ingredients": [
+        { "name": "potato", "quantity": 4, "unit": null },
+        { "name": "red bell pepper", "quantity": 1, "unit": null },
+        { "name": "onion", "quantity": 1, "unit": null },
+        { "name": "smoked paprika", "quantity": 1, "unit": "tsp" },
+        { "name": "olive oil", "quantity": 3, "unit": "tbsp" },
+        { "name": "salt", "quantity": null, "unit": null }
+      ],
+      "instructions": [
+        "Dice the potatoes and parboil them for 5 minutes, then drain well.",
+        "Fry the potatoes in olive oil until crisp on all sides.",
+        "Add the diced pepper and onion and cook until soft.",
+        "Season with smoked paprika and salt."
+      ]
+    },
+    {
+      "id": "r-015",
+      "title": "Apple and Blackberry Crumble",
+      "description": "Sweet apples and tart blackberries under a buttery oat topping.",
+      "servings": 6,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/xvsurr1511719182.jpg",
+      "dietaryAttributes": ["vegetarian"],
+      "ingredients": [
+        { "name": "apples", "quantity": 4, "unit": null },
+        { "name": "blackberries", "quantity": 200, "unit": "g" },
+        { "name": "sugar", "quantity": 100, "unit": "g" },
+        { "name": "plain flour", "quantity": 150, "unit": "g" },
+        { "name": "rolled oats", "quantity": 50, "unit": "g" },
+        { "name": "butter", "quantity": 100, "unit": "g" }
+      ],
+      "instructions": [
+        "Heat the oven to 190°C.",
+        "Peel and slice the apples and mix with the blackberries and half the sugar in a baking dish.",
+        "Rub the butter into the flour, then stir in the oats and the remaining sugar.",
+        "Scatter the topping over the fruit and bake for 35 minutes until golden."
+      ]
+    },
+    {
+      "id": "r-016",
+      "title": "Grilled Mac and Cheese Sandwich",
+      "description": "Leftover mac and cheese pressed between buttered bread and grilled until crisp.",
+      "servings": 1,
+      "imageUrl": "https://www.themealdb.com/images/media/meals/xutquv1505330523.jpg",
+      "dietaryAttributes": ["vegetarian"],
+      "ingredients": [
+        { "name": "macaroni", "quantity": 75, "unit": "g" },
+        { "name": "cheddar", "quantity": 60, "unit": "g" },
+        { "name": "milk", "quantity": 80, "unit": "ml" },
+        { "name": "bread", "quantity": 2, "unit": "slices" },
+        { "name": "butter", "quantity": 15, "unit": "g" }
+      ],
+      "instructions": [
+        "Cook the macaroni, drain and stir in the milk and grated cheddar until melted.",
+        "Chill until firm enough to slice.",
+        "Butter the bread on the outside and fill with a slice of mac and cheese.",
+        "Grill in a pan over medium heat until golden on both sides."
+      ]
+    }
+  ]
+}
