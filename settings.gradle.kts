@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Recime Android(Challenge"
+rootProject.name = "RecimeAndroidChallenge"
 include(":app")
  

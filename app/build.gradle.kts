@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.lcoelho.myapplication"
+    namespace = "com.lcoelho.recime"
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "com.lcoelho.myapplication"
+        applicationId = "com.lcoelho.recime"
         minSdk = 28
         targetSdk = 37
         versionCode = 1
