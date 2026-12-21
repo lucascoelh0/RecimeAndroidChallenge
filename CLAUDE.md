@@ -76,8 +76,9 @@ FakeRecipeApi (assets JSON)
 - Filtering happens only inside `FakeRecipeApi`, never in the repository,
   ViewModel or UI.
 - Search runs as the user types: text and filters are combined in the
-  ViewModel, the text is debounced (~300 ms) and `mapLatest` cancels the
-  previous request.
+  ViewModel. Both text fields (free text, instructions text) are debounced
+  (~300 ms); toggles, servings and ingredient changes search at once.
+  `mapLatest` cancels the previous request.
 - The exact matching rules (case, all vs any ingredient, servings exact vs
   minimum) are defined by the `FakeRecipeApi` unit tests. Agree on a rule
   change with the human and update its test before changing the code.
@@ -87,9 +88,11 @@ FakeRecipeApi (assets JSON)
 - Each screen's ViewModel exposes one `StateFlow<XxxUiState>`.
 - Model the UI state from what the screen shows: a data class for what
   persists across states, a sealed interface for the part that varies. The
-  recipe list keeps `query` and `filters` in a data class and holds the
-  results as a sealed `Loading` / `Content` / `Empty` / `Error`, so the search
-  bar keeps its text when there are no results. A screen with nothing that
+  recipe list keeps the `SearchQuery` (text and filters) in a data class and
+  holds the results as a sealed `Loading` / `Content` / `Empty` / `Error`, so
+  the search bar keeps its text when there are no results. A new search keeps
+  `Content` on screen with `isRefreshing = true`; full-screen `Loading` is
+  only for when there are no results to keep. A screen with nothing that
   persists, such as recipe detail, can use a sealed interface directly.
 - User events are plain ViewModel functions (`onQueryChange`,
   `onVegetarianToggle`), not an intent/reducer layer.
