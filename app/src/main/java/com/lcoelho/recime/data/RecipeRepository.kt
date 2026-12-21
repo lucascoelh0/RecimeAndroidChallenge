@@ -7,10 +7,11 @@ import com.lcoelho.recime.model.DietaryAttribute
 import com.lcoelho.recime.model.Ingredient
 import com.lcoelho.recime.model.Recipe
 import com.lcoelho.recime.model.SearchQuery
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 
 /** Maps API DTOs to app models and failures to [Result]s. Does not filter. */
-class RecipeRepository(private val api: RecipeApi) {
+class RecipeRepository @Inject constructor(private val api: RecipeApi) {
 
     suspend fun searchRecipes(query: SearchQuery): Result<List<Recipe>> =
         resultOf { api.searchRecipes(query).map { it.toRecipe() } }
