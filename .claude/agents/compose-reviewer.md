@@ -1,6 +1,6 @@
 ---
 name: compose-reviewer
-description: Reviews a branch or pull request diff for Jetpack Compose and Android idioms and for the rules in CLAUDE.md. Use before opening or merging a PR that touches Kotlin or Compose code. Read-only; reports findings, never edits.
+description: Reviews a branch or pull request diff for Jetpack Compose and Android idioms, conformance to the architecture recorded in CLAUDE.md, and AI-generated slop. Use before opening or merging a PR that touches Kotlin or Compose code. Read-only; reports findings, never edits.
 tools: Read, Grep, Glob, Bash
 disallowedTools: Edit, Write, NotebookEdit
 model: sonnet
@@ -48,6 +48,35 @@ Architecture and Kotlin
 - Data parsing failures (malformed or missing JSON fields) are handled.
 - Logic that can be unit-tested has tests in the same change.
 - No dependency added without a reason in the commit message.
+
+Architecture conformance
+- The architecture is decided by the human and recorded in the
+  *Architecture* section of `CLAUDE.md` (presentation pattern such as MVVM or
+  MVI, package structure, when repositories and use cases are used). Check
+  the diff against that record.
+- Report deviations from what is recorded, such as a screen that breaks the
+  chosen pattern, a class in the wrong package, or a layer the rules say not
+  to add. Do not propose a different architecture, and do not report
+  personal preferences as findings.
+- If the section is empty or does not cover a choice the diff makes, report
+  that as an open decision for the human instead of judging the choice.
+
+AI slop
+- Speculative abstraction: a use case that only forwards to a repository, an
+  interface with a single implementation and no stated reason (a fake
+  standing in for a real API is a stated reason), wrappers, factories or
+  generics nothing needs yet.
+- Comments or KDoc that restate the code.
+- Vague names: `Manager`, `Helper`, `Utils`, `Data`, `Info`, `Handler`
+  without a precise meaning.
+- Defensive noise: broad `try/catch` that swallows errors, null checks on
+  non-null types, `?: ""` or default values that hide bad data.
+- Dead code: unused parameters, imports, functions or resources; leftover
+  `TODO`s and template code.
+- APIs that do not exist in the versions used, or deprecated ones when a
+  current alternative exists. Mark as uncertain when you cannot verify.
+- A diff larger than its task: unrelated changes, unrequested refactors or
+  new dependencies.
 
 ## Output
 
