@@ -123,20 +123,16 @@ com.lcoelho.recime
 
 ### Recipe model
 
+The fields live in `model/Recipe.kt` and `data/remote/dto/`. The rules the
+code does not show:
+
 - The JSON response is an envelope, `{ "recipes": [ ... ] }`, as a real API
   would return.
-- A recipe has `id`, `title`, `description`, `servings`, `imageUrl`
-  (optional), `dietaryAttributes`, `ingredients` and `instructions`.
-- An ingredient is structured: `name`, `quantity: Double?`, `unit: String?`.
-  Include/exclude filters match on `name`. Null quantity covers "to taste".
-  The UI formats quantities (0.5 → ½).
-- `instructions` is a list of steps.
-- DTOs (`data/remote/dto`) mirror the JSON and tolerate bad data;
-  `dietaryAttributes` arrives as strings. The repository maps them to the
-  `DietaryAttribute` enum and drops unknown values instead of failing.
-- Domain models (`model/`) have no nullable fields beyond the optional ones
-  above.
-- A `VEGAN` recipe also matches the vegetarian filter.
+- Include/exclude filters match on the ingredient `name`. A null quantity
+  means "to taste"; the UI formats quantities (0.5 → ½).
+- DTOs tolerate bad data. Dietary attributes arrive as strings; the
+  repository drops unknown values instead of failing.
+- The repository returns `Result` and never swallows `CancellationException`.
 - `imageUrl` points to TheMealDB images (matched by dish; recipe text is our
   own). Images load with Coil, with a placeholder and a fallback for errors and
   offline use.
