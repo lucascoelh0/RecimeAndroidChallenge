@@ -118,6 +118,21 @@ com.lcoelho.recime
     theme/
 ```
 
-### Still open
+### Recipe model
 
-- The `Recipe` model and the JSON schema (written by the human).
+- The JSON response is an envelope, `{ "recipes": [ ... ] }`, as a real API
+  would return.
+- A recipe has `id`, `title`, `description`, `servings`, `imageUrl`
+  (optional), `dietaryAttributes`, `ingredients` and `instructions`.
+- An ingredient is structured: `name`, `quantity: Double?`, `unit: String?`.
+  Include/exclude filters match on `name`. Null quantity covers "to taste".
+  The UI formats quantities (0.5 → ½).
+- `instructions` is a list of steps.
+- DTOs (`data/remote/dto`) mirror the JSON and tolerate bad data;
+  `dietaryAttributes` arrives as strings. The repository maps them to the
+  `DietaryAttribute` enum and drops unknown values instead of failing.
+- Domain models (`model/`) have no nullable fields beyond the optional ones
+  above.
+- A `VEGAN` recipe also matches the vegetarian filter.
+- Images load with Coil, with a placeholder and a fallback for errors and
+  offline use.
