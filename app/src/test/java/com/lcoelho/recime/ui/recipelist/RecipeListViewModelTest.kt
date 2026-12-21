@@ -41,7 +41,6 @@ class RecipeListViewModelTest {
     private fun TestScope.loadedViewModel(): RecipeListViewModel =
         viewModel().also { advanceUntilIdle() }
 
-    // 1
     @Test
     fun `starts in Loading and loads every recipe with an empty query`() = runTest {
         val viewModel = viewModel()
@@ -54,7 +53,6 @@ class RecipeListViewModelTest {
         assertEquals(listOf("veg", "meat"), viewModel.results.ids())
     }
 
-    // 2
     @Test
     fun `results become Content`() = runTest {
         val viewModel = loadedViewModel()
@@ -73,7 +71,6 @@ class RecipeListViewModelTest {
         assertEquals(RecipeResults.Empty, viewModel.results)
     }
 
-    // 3
     @Test
     fun `a failure becomes Error and retry repeats the same search`() = runTest {
         api.respond { throw IOException("offline") }
@@ -89,7 +86,6 @@ class RecipeListViewModelTest {
         assertEquals(listOf("veg", "meat"), viewModel.results.ids())
     }
 
-    // 4
     @Test
     fun `typing updates the query at once but searches only after 300 ms`() = runTest {
         val viewModel = loadedViewModel()
@@ -124,7 +120,6 @@ class RecipeListViewModelTest {
         assertEquals("bake", api.queries.last().instructionsText)
     }
 
-    // 5
     @Test
     fun `fast typing makes one search with the last text`() = runTest {
         val viewModel = loadedViewModel()
@@ -139,7 +134,34 @@ class RecipeListViewModelTest {
         assertEquals(listOf("", "chi"), api.queries.map { it.text })
     }
 
-    // 6
+    @Test
+    fun `a filter change during the debounce searches at once with the current text`() = runTest {
+        val viewModel = loadedViewModel()
+
+        viewModel.onQueryChange("chi")
+        advanceTimeBy(100)
+        viewModel.onVegetarianToggle(true)
+        runCurrent()
+
+        assertEquals(SearchQuery(text = "chi", vegetarianOnly = true), api.queries.last())
+
+        advanceUntilIdle()
+
+        assertEquals(2, api.queries.size)
+    }
+
+    @Test
+    fun `typing and deleting within the debounce does not search again`() = runTest {
+        val viewModel = loadedViewModel()
+
+        viewModel.onQueryChange("a")
+        advanceTimeBy(100)
+        viewModel.onQueryChange("")
+        advanceUntilIdle()
+
+        assertEquals(listOf(SearchQuery()), api.queries)
+    }
+
     @Test
     fun `the vegetarian toggle searches without waiting for the debounce`() = runTest {
         val viewModel = loadedViewModel()
@@ -151,7 +173,6 @@ class RecipeListViewModelTest {
         assertTrue(api.queries.last().vegetarianOnly)
     }
 
-    // 7
     @Test
     fun `a slow search is cancelled when a new one starts`() = runTest {
         api.latency = 1_000.milliseconds
@@ -172,7 +193,6 @@ class RecipeListViewModelTest {
         assertEquals(listOf("meat"), viewModel.results.ids())
     }
 
-    // 8
     @Test
     fun `ingredients are added to and removed from include and exclude`() = runTest {
         val viewModel = loadedViewModel()
@@ -214,7 +234,6 @@ class RecipeListViewModelTest {
         assertEquals(setOf("Garlic"), api.queries.last().includeIngredients)
     }
 
-    // 9
     @Test
     fun `a blank or repeated ingredient is ignored and names are trimmed`() = runTest {
         val viewModel = loadedViewModel()
@@ -228,7 +247,6 @@ class RecipeListViewModelTest {
         assertEquals(emptySet<String>(), viewModel.query.excludeIngredients)
     }
 
-    // 10
     @Test
     fun `servings update the query and search without waiting for the debounce`() = runTest {
         val viewModel = loadedViewModel()
@@ -242,7 +260,6 @@ class RecipeListViewModelTest {
         assertEquals(4, api.queries.last().maxServings)
     }
 
-    // 11
     @Test
     fun `a new search keeps the current results on screen while it runs`() = runTest {
         api.respond { query -> if (query.vegetarianOnly) listOf(VEG) else listOf(VEG, MEAT) }
