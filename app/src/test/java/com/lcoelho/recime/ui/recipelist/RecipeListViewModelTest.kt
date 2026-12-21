@@ -6,6 +6,7 @@ import com.lcoelho.recime.data.remote.dto.RecipeDto
 import com.lcoelho.recime.model.SearchQuery
 import com.lcoelho.recime.testing.MainDispatcherRule
 import java.io.IOException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -20,6 +21,7 @@ import org.junit.Test
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class RecipeListViewModelTest {
 
     @get:Rule
