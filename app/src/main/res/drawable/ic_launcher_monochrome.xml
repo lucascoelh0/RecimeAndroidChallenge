@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Themed icons (Android 13+): one colour, which the system tints. The lens is
+         left open so the bowl stays readable. -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.94"
+        android:scaleY="0.94">
+        <!-- Handle, behind the lens -->
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="7"
+            android:strokeLineCap="round"
+            android:pathData="M62,62L74,74" />
+        <!-- Lens rim -->
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="5"
+            android:pathData="M35.5,50a14.5,14.5 0,1 0,29 0a14.5,14.5 0,1 0,-29 0z" />
+        <!-- A bowl seen from the side, with steam -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M42,52A8,8 0,0 0,58 52z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M42,50.8H58a1.2,1.2 0,0 1,0 2.4H42a1.2,1.2 0,0 1,0 -2.4z" />
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:pathData="M46.8,41.5a2.1,2.1 0,0 0,0 4.2a2.1,2.1 0,0 1,0 4.2" />
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:pathData="M53.2,41.5a2.1,2.1 0,0 0,0 4.2a2.1,2.1 0,0 1,0 4.2" />
+    </group>
+</vector>
