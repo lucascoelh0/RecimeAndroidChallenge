@@ -67,6 +67,18 @@ class RecipeDetailContentTest {
     }
 
     @Test
+    fun `not found offers a way back and no retry`() {
+        show(RecipeDetailUiState.NotFound)
+
+        rule.onNodeWithText("This recipe isn’t available").assertIsDisplayed()
+        rule.onNodeWithText("Try again").assertDoesNotExist()
+        rule.onNodeWithText("Back to recipes").performClick()
+
+        assertEquals(1, backs)
+        assertEquals(0, retries)
+    }
+
+    @Test
     fun `loading still has a way back`() {
         show(RecipeDetailUiState.Loading)
 
