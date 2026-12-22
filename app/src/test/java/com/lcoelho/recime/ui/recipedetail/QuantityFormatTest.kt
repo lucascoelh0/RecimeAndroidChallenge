@@ -33,6 +33,13 @@ class QuantityFormatTest {
     }
 
     @Test
+    fun `thirds written with two decimals still read as fractions`() {
+        assertEquals("⅓ cup", formatQuantity(0.33, "cup"))
+        assertEquals("⅔ tsp", formatQuantity(0.67, "tsp"))
+        assertEquals("1⅓", formatQuantity(1.33, null))
+    }
+
+    @Test
     fun `metric units keep decimals`() {
         assertEquals("1.5 l", formatQuantity(1.5, "l"))
         assertEquals("0.5 ml", formatQuantity(0.5, "ml"))

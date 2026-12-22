@@ -8,7 +8,9 @@ import com.lcoelho.recime.data.remote.dto.RecipeDto
 import com.lcoelho.recime.model.SearchQuery
 import com.lcoelho.recime.testing.MainDispatcherRule
 import java.io.IOException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -17,6 +19,7 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.time.Duration.Companion.milliseconds
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class RecipeDetailViewModelTest {
 
     @get:Rule
@@ -80,14 +83,36 @@ class RecipeDetailViewModelTest {
         assertEquals(listOf(RISOTTO.id, RISOTTO.id), api.requests)
     }
 
+    @Test
+    fun `retry during a load drops the first answer`() = runTest {
+        api.failing = true
+        val viewModel = viewModel()
+        runCurrent()
+
+        // The first request would fail at 100 ms; the retry answers at 200 ms.
+        api.failing = false
+        api.latency = 200.milliseconds
+        viewModel.onRetry()
+        advanceTimeBy(150.milliseconds)
+        runCurrent()
+        assertEquals(RecipeDetailUiState.Loading, viewModel.uiState.value)
+
+        advanceUntilIdle()
+
+        assertEquals(RISOTTO.id, (viewModel.uiState.value as RecipeDetailUiState.Content).recipe.id)
+        assertEquals(listOf(RISOTTO.id, RISOTTO.id), api.requests)
+    }
+
     private class FakeApi : RecipeApi {
         val requests = mutableListOf<String>()
         var failing = false
+        var latency = 100.milliseconds
 
         override suspend fun getRecipe(id: String): RecipeDto {
             requests += id
-            delay(100.milliseconds)
-            if (failing) throw IOException("offline")
+            val fails = failing
+            delay(latency)
+            if (fails) throw IOException("offline")
             return listOf(RISOTTO).firstOrNull { it.id == id } ?: throw RecipeNotFoundException(id)
         }
 
