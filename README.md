@@ -117,7 +117,6 @@ com.lcoelho.recime
 - **Some letters are not folded.** Search folds accents, but not letters that are not "letter plus accent", such as ø, æ and ß: "smorrebrod" does not find "smørrebrød".
 - **Photos need a network** the first time they load. Offline, a placeholder shows instead.
 - **No test on a real device.** UI tests run on Robolectric. TalkBack was checked through the accessibility tree on an emulator, not with TalkBack itself on a phone.
-- **Default launcher icon.** The app still uses the Android Studio launcher icon.
 
 ## How I used AI
 
