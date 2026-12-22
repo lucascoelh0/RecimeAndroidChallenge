@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lcoelho.recime.data.RecipeRepository
+import com.lcoelho.recime.data.remote.RecipeNotFoundException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -43,7 +44,14 @@ class RecipeDetailViewModel @Inject constructor(
         loading = viewModelScope.launch {
             _uiState.value = repository.getRecipe(recipeId).fold(
                 onSuccess = { RecipeDetailUiState.Content(it) },
-                onFailure = { RecipeDetailUiState.Error },
+                onFailure = { error ->
+                    // Retrying an id the server does not know cannot succeed.
+                    if (error is RecipeNotFoundException) {
+                        RecipeDetailUiState.NotFound
+                    } else {
+                        RecipeDetailUiState.Error
+                    }
+                },
             )
         }
     }

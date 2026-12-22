@@ -9,4 +9,5 @@ interface RecipeApi {
     suspend fun searchRecipes(query: SearchQuery): List<RecipeDto>
 }
 
+/** Part of the [RecipeApi] contract: a real backend would throw it for a 404. */
 class RecipeNotFoundException(id: String) : Exception("Recipe not found: $id")

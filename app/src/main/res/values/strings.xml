@@ -77,6 +77,9 @@
     <string name="detail_step_description">Step %1$d: %2$s</string>
     <string name="detail_error_title">This recipe didn’t load</string>
     <string name="detail_error_body">Something went wrong reading this recipe.</string>
+    <string name="detail_not_found_title">This recipe isn’t available</string>
+    <string name="detail_not_found_body">It’s no longer in the collection.</string>
+    <string name="detail_not_found_back">Back to recipes</string>
     <!-- A no-break space before the dot keeps it on the line it follows. -->
     <string name="facts_separator">"&#160;· "</string>
     <string name="detail_loading">Loading recipe</string>

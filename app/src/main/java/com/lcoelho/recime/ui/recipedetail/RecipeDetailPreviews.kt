@@ -50,6 +50,10 @@ private fun ContentPreview() = Preview(RecipeDetailUiState.Content(previewRecipe
 @Composable
 private fun ErrorPreview() = Preview(RecipeDetailUiState.Error)
 
+@Preview(name = "Not found", showSystemUi = true)
+@Composable
+private fun NotFoundPreview() = Preview(RecipeDetailUiState.NotFound)
+
 @Preview(name = "Dark", showSystemUi = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun DarkPreview() = Preview(RecipeDetailUiState.Content(previewRecipe))

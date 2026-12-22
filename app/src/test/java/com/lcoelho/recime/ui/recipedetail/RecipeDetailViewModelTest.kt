@@ -60,11 +60,11 @@ class RecipeDetailViewModelTest {
     }
 
     @Test
-    fun `an unknown id shows the error`() = runTest {
+    fun `an unknown id shows not found, not the retryable error`() = runTest {
         val viewModel = viewModel(id = "missing")
         advanceUntilIdle()
 
-        assertEquals(RecipeDetailUiState.Error, viewModel.uiState.value)
+        assertEquals(RecipeDetailUiState.NotFound, viewModel.uiState.value)
     }
 
     @Test
