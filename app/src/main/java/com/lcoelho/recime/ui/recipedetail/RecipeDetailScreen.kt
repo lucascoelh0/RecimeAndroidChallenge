@@ -42,7 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -322,14 +321,14 @@ private fun StepsSection(steps: List<String>, modifier: Modifier = Modifier) {
 }
 
 /**
- * A marigold disc with the step number, then the step. The number and the first line
- * share a baseline, so the disc lines up with the text at any font size.
+ * A marigold disc with the step number, centred on the whole step text, then the step.
  * TalkBack reads "Step 2: …".
  */
 @Composable
 private fun StepRow(number: Int, text: String) {
     val description = stringResource(R.string.detail_step_description, number, text)
     Row(
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
@@ -342,8 +341,7 @@ private fun StepRow(number: Int, text: String) {
             contentColor = Ink,
             // Grows with the font size so a large number still has room inside.
             modifier = Modifier
-                .size(32.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))
-                .alignBy(FirstBaseline),
+                .size(32.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Text(number.toString(), style = MaterialTheme.typography.labelLarge)
@@ -353,7 +351,7 @@ private fun StepRow(number: Int, text: String) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.weight(1f).alignBy(FirstBaseline),
+            modifier = Modifier.weight(1f),
         )
     }
 }
