@@ -1,5 +1,6 @@
 package com.lcoelho.recime.ui.recipedetail
 
+import com.lcoelho.recime.R
 import java.math.RoundingMode
 import kotlin.math.abs
 import kotlin.math.floor
@@ -34,3 +35,18 @@ private fun fraction(value: Double): String {
 
 private fun decimal(value: Double): String =
     value.toBigDecimal().setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+
+/**
+ * The plural resource that spells out [unit] for TalkBack, or null when the unit
+ * reads fine as written ("cloves", "slices") or is unknown.
+ */
+internal fun spokenUnit(unit: String?): Int? = when (unit?.lowercase()) {
+    "tsp" -> R.plurals.unit_teaspoon
+    "tbsp" -> R.plurals.unit_tablespoon
+    "g" -> R.plurals.unit_gram
+    "kg" -> R.plurals.unit_kilogram
+    "ml" -> R.plurals.unit_milliliter
+    "l" -> R.plurals.unit_liter
+    else -> null
+}
+

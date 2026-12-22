@@ -121,7 +121,7 @@ com.lcoelho.recime
   ui/
     recipelist/
     recipedetail/
-    common/          composables both screens use (photo, message state, Back)
+    common/          composables both screens use (photo, message state)
     navigation/
     theme/
 ```

@@ -79,4 +79,30 @@
     <string name="detail_error_body">Something went wrong reading this recipe.</string>
     <!-- A no-break space before the dot keeps it on the line it follows. -->
     <string name="facts_separator">"&#160;· "</string>
+    <string name="detail_loading">Loading recipe</string>
+    <string name="detail_ingredient_to_taste">%1$s, to taste</string>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">teaspoon</item>
+        <item quantity="other">teaspoons</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">tablespoon</item>
+        <item quantity="other">tablespoons</item>
+    </plurals>
+    <plurals name="unit_gram">
+        <item quantity="one">gram</item>
+        <item quantity="other">grams</item>
+    </plurals>
+    <plurals name="unit_kilogram">
+        <item quantity="one">kilogram</item>
+        <item quantity="other">kilograms</item>
+    </plurals>
+    <plurals name="unit_milliliter">
+        <item quantity="one">milliliter</item>
+        <item quantity="other">milliliters</item>
+    </plurals>
+    <plurals name="unit_liter">
+        <item quantity="one">liter</item>
+        <item quantity="other">liters</item>
+    </plurals>
 </resources>

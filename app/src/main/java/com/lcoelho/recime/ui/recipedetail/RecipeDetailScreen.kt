@@ -40,6 +40,17 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -62,7 +73,6 @@ import com.lcoelho.recime.R
 import com.lcoelho.recime.model.DietaryAttribute
 import com.lcoelho.recime.model.Ingredient
 import com.lcoelho.recime.model.Recipe
-import com.lcoelho.recime.ui.common.BackIconButton
 import com.lcoelho.recime.ui.common.MessageState
 import com.lcoelho.recime.ui.common.RecipePhoto
 import com.lcoelho.recime.ui.theme.Ink
@@ -89,7 +99,7 @@ fun RecipeDetailContent(
         Box(Modifier.fillMaxSize()) {
             when (state) {
                 RecipeDetailUiState.Loading -> {
-                    val loading = stringResource(R.string.loading)
+                    val loading = stringResource(R.string.detail_loading)
                     CircularProgressIndicator(
                         Modifier.align(Alignment.Center).semantics { contentDescription = loading },
                     )
@@ -124,8 +134,25 @@ private fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** The floating Back button: 8dp of space around a 48dp disc. */
+/** The Back arrow, mirrored in right-to-left layouts by the drawable itself. */
+@Composable
+private fun BackIconButton(onBack: () -> Unit) {
+    IconButton(onClick = onBack) {
+        Icon(
+            painterResource(R.drawable.ic_arrow_back),
+            contentDescription = stringResource(R.string.navigate_back),
+        )
+    }
+}
+
+/**
+ * The floating Back button: 8dp of space around a 48dp disc. The collapsed bar uses
+ * the same 8dp, so the arrow stays put when one replaces the other.
+ */
 private val FloatingBackBottom = 64.dp
+
+/** Content stops growing here, so lines stay readable on a large tablet. */
+private val ContentMaxWidth = 1040.dp
 
 /**
  * White status bar icons over the photo; once the bar covers it, the theme's own.
@@ -145,22 +172,25 @@ private fun StatusBarIcons(lightIcons: Boolean) {
 
 /** A bar over the page once the photo has scrolled away: back arrow and recipe name. */
 @Composable
-private fun CollapsedTopBar(title: String, onBack: () -> Unit) {
+private fun CollapsedTopBar(title: String, titleAlpha: Float, onBack: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
         Column {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                    .padding(8.dp),
             ) {
                 BackIconButton(onBack)
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(end = 16.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 8.dp, end = 8.dp)
+                        .graphicsLayer { alpha = titleAlpha },
                 )
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -192,6 +222,16 @@ private fun RecipeDetailBody(recipe: Recipe, onBack: () -> Unit) {
         val collapsed by remember(collapseAtPx) {
             derivedStateOf { scrollState.value > collapseAtPx }
         }
+        // The bar shows the name only once the page title has gone under the bar,
+        // so the two titles never show at once.
+        var titleHeightPx by remember { mutableIntStateOf(0) }
+        val titleUnderBarAtPx = with(density) {
+            (photoHeight + TitleTop - statusBarHeight - FloatingBackBottom).toPx() + titleHeightPx
+        }
+        val titleUnderBar by remember(titleUnderBarAtPx) {
+            derivedStateOf { scrollState.value > titleUnderBarAtPx }
+        }
+        val barTitleAlpha by animateFloatAsState(if (titleUnderBar) 1f else 0f, label = "barTitle")
         StatusBarIcons(lightIcons = !collapsed)
         Column(Modifier.fillMaxSize().verticalScroll(scrollState)) {
             RecipePhoto(
@@ -200,21 +240,38 @@ private fun RecipeDetailBody(recipe: Recipe, onBack: () -> Unit) {
             )
             Column(
                 Modifier
+                    .fillMaxWidth()
                     .windowInsetsPadding(
                         WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
                     )
-                    .padding(start = margin, end = margin, top = 20.dp, bottom = 32.dp),
+                    .wrapContentWidth()
+                    .widthIn(max = ContentMaxWidth)
+                    .padding(start = margin, end = margin, top = TitleTop, bottom = 32.dp),
             ) {
                 Text(
                     text = recipe.title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.semantics { heading() },
+                    // A step above the section titles, so the two stay apart at 200% font.
+                    style = if (wide) {
+                        MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold)
+                    } else {
+                        MaterialTheme.typography.headlineLarge
+                    },
+                    modifier = Modifier
+                        .semantics { heading() }
+                        .onSizeChanged { titleHeightPx = it.height },
+                )
+                // The list's marigold, carried into the first view of the recipe.
+                Box(
+                    Modifier
+                        .padding(top = 12.dp)
+                        .size(width = 40.dp, height = 4.dp)
+                        .background(Marigold, RoundedCornerShape(2.dp)),
                 )
                 Text(
                     text = recipeFacts(recipe),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = 12.dp),
                 )
                 if (recipe.description.isNotBlank()) {
                     Text(
@@ -237,18 +294,27 @@ private fun RecipeDetailBody(recipe: Recipe, onBack: () -> Unit) {
         AnimatedVisibility(visible = !collapsed, enter = fadeIn(), exit = fadeOut()) {
             Box {
                 // Fixed behind the status bar while the white icons show, so the clock
-                // stays readable on a light photo at any scroll position.
+                // stays readable on a light photo at any scroll position. Full strength
+                // across the status bar, then a short fade.
+                val shadeHeight = statusBarHeight + 24.dp
+                val solidUntil = statusBarHeight / shadeHeight
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(statusBarHeight + 24.dp)
-                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.5f), Color.Transparent))),
+                        .height(shadeHeight)
+                        .background(
+                            Brush.verticalGradient(
+                                0f to StatusBarShade,
+                                solidUntil to StatusBarShade,
+                                1f to Color.Transparent,
+                            ),
+                        ),
                 )
                 BackButton(onBack, Modifier.statusBarsPadding().padding(8.dp))
             }
         }
         AnimatedVisibility(visible = collapsed, enter = fadeIn(), exit = fadeOut()) {
-            CollapsedTopBar(recipe.title, onBack)
+            CollapsedTopBar(recipe.title, barTitleAlpha, onBack)
         }
     }
 }
@@ -288,13 +354,20 @@ private fun IngredientsSection(ingredients: List<Ingredient>, modifier: Modifier
 @Composable
 private fun IngredientRow(ingredient: Ingredient, quantityWidth: Dp) {
     val quantity = formatQuantity(ingredient.quantity, ingredient.unit)
+    val spoken = spokenIngredient(ingredient)
     Row(
         verticalAlignment = Alignment.Top,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp).semantics(mergeDescendants = true) {},
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp)
+            .clearAndSetSemantics { contentDescription = spoken },
     ) {
         Text(
             text = quantity ?: stringResource(R.string.detail_to_taste),
-            style = MaterialTheme.typography.bodyLarge,
+            // Medium weight, so the amounts scan quickly down the column.
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = if (quantity == null) FontWeight.Normal else FontWeight.Medium,
+            ),
             color = if (quantity == null) {
                 MaterialTheme.colorScheme.onSurfaceVariant
             } else {
@@ -331,7 +404,8 @@ private fun StepRow(number: Int, text: String) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
+            // The gap grows with the font, so steps stay apart at 200%.
+            .padding(vertical = 8.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))
             .clearAndSetSemantics { contentDescription = description },
     ) {
         Surface(
@@ -372,3 +446,21 @@ private fun recipeFacts(recipe: Recipe): String {
     }
     return facts.joinToString(stringResource(R.string.facts_separator))
 }
+
+/**
+ * What TalkBack says for an ingredient row: "2 teaspoons smoked paprika", not "2 t s p".
+ * Units with no spoken form, such as "cloves", are read as written.
+ */
+@Composable
+private fun spokenIngredient(ingredient: Ingredient): String {
+    val quantity = ingredient.quantity
+        ?: return stringResource(R.string.detail_ingredient_to_taste, ingredient.name)
+    val unitRes = spokenUnit(ingredient.unit)
+        ?: return "${formatQuantity(quantity, ingredient.unit)} ${ingredient.name}"
+    val number = checkNotNull(formatQuantity(quantity, ingredient.unit)).substringBefore(' ')
+    val unit = pluralStringResource(unitRes, if (quantity > 1.0) 2 else 1)
+    return "$number $unit ${ingredient.name}"
+}
+
+private val TitleTop = 20.dp
+private val StatusBarShade = Color.Black.copy(alpha = 0.5f)

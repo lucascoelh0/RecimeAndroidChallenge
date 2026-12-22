@@ -1,5 +1,6 @@
 package com.lcoelho.recime.ui.recipedetail
 
+import com.lcoelho.recime.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -57,5 +58,21 @@ class QuantityFormatTest {
     fun `a missing quantity means to taste`() {
         assertNull(formatQuantity(null, null))
         assertNull(formatQuantity(null, "g"))
+    }
+
+    @Test
+    fun `spoon and metric units have a spoken form, whatever their case`() {
+        assertEquals(R.plurals.unit_teaspoon, spokenUnit("tsp"))
+        assertEquals(R.plurals.unit_tablespoon, spokenUnit("TBSP"))
+        assertEquals(R.plurals.unit_gram, spokenUnit("g"))
+        assertEquals(R.plurals.unit_kilogram, spokenUnit("kg"))
+        assertEquals(R.plurals.unit_milliliter, spokenUnit("ml"))
+        assertEquals(R.plurals.unit_liter, spokenUnit("l"))
+    }
+
+    @Test
+    fun `units that read as written have no spoken form`() {
+        assertNull(spokenUnit("cloves"))
+        assertNull(spokenUnit(null))
     }
 }
