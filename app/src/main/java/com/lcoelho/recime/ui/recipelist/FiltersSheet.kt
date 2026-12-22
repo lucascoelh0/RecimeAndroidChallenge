@@ -1,6 +1,10 @@
 package com.lcoelho.recime.ui.recipelist
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,6 +17,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -29,7 +34,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.RangeSliderState
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,7 +46,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -54,6 +59,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.lcoelho.recime.R
 import com.lcoelho.recime.model.SearchQuery
@@ -214,15 +220,6 @@ private fun SectionLabel(text: String) {
 private fun ServingsSlider(min: Int?, max: Int?, onChange: (min: Int?, max: Int?) -> Unit) {
     val range = (min ?: SERVINGS_MIN).toFloat()..(max ?: SERVINGS_MAX).toFloat()
     val sliderName = stringResource(R.string.filters_servings)
-    // A thin track: the chosen range in marigold, the rest neutral, so an idle slider
-    // never outweighs the Show button and left-out servings never look selected.
-    val colors = SliderDefaults.colors(
-        thumbColor = MaterialTheme.colorScheme.onSurface,
-        activeTrackColor = Marigold,
-        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-        activeTickColor = Color.Transparent,
-        inactiveTickColor = Color.Transparent,
-    )
     Text(
         text = servingsLabel(min, max),
         style = MaterialTheme.typography.bodyLarge,
@@ -247,17 +244,48 @@ private fun ServingsSlider(min: Int?, max: Int?, onChange: (min: Int?, max: Int?
             val end = value.endInclusive.roundToInt()
             onChange(start.takeIf { it > SERVINGS_MIN }, end.takeIf { it < SERVINGS_MAX })
         },
-        colors = colors,
-        track = { state ->
-            SliderDefaults.Track(
-                rangeSliderState = state,
-                colors = colors,
-                drawStopIndicator = null,
-                modifier = Modifier.height(6.dp),
-            )
-        },
+        startThumb = { RoundThumb() },
+        endThumb = { RoundThumb() },
+        track = { state -> ServingsTrack(state) },
         modifier = Modifier.semantics { contentDescription = sliderName },
     )
+}
+
+/** A round handle in ink with a ring of the sheet colour, so it reads as "grab me". */
+@Composable
+private fun RoundThumb() {
+    Box(
+        Modifier
+            .size(24.dp)
+            .border(3.dp, MaterialTheme.colorScheme.surface, CircleShape)
+            .padding(1.dp)
+            .background(MaterialTheme.colorScheme.onSurface, CircleShape),
+    )
+}
+
+/**
+ * A thin, light rail with the chosen range drawn over it as a thick marigold line,
+ * so the selection is the stretch between the two handles and nothing else.
+ */
+@Composable
+private fun ServingsTrack(state: RangeSliderState) {
+    val rail = MaterialTheme.colorScheme.outlineVariant
+    val span = state.trackRange.endInclusive - state.trackRange.start
+    val startFraction = (state.startValue - state.trackRange.start) / span
+    val endFraction = (state.endValue - state.trackRange.start) / span
+    Canvas(Modifier.fillMaxWidth().height(24.dp)) {
+        val y = size.height / 2
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        fun x(fraction: Float) = size.width * if (rtl) 1 - fraction else fraction
+        drawLine(rail, Offset(0f, y), Offset(size.width, y), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(
+            Marigold,
+            Offset(x(startFraction), y),
+            Offset(x(endFraction), y),
+            strokeWidth = 6.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+    }
 }
 
 /** A text field that adds an ingredient on the keyboard's Done key, plus its chips. */
