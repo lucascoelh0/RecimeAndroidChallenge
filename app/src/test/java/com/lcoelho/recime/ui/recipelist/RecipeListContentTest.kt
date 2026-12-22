@@ -2,6 +2,7 @@ package com.lcoelho.recime.ui.recipelist
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -89,6 +90,18 @@ class RecipeListContentTest {
 
         rule.onNodeWithText("No recipes match").assertIsDisplayed()
         rule.onNodeWithText("Clear filters").assertDoesNotExist()
+    }
+
+    @Test
+    fun `an ingredient typed but not added is added when the sheet closes`() {
+        show(RecipeListUiState(results = RecipeResults.Content(listOf(RISOTTO))))
+
+        rule.onNodeWithContentDescription("Filters").performClick()
+        rule.onAllNodes(hasText("Add an ingredient"))[0].performTextInput("leek")
+        rule.onAllNodes(hasText("Add an ingredient"))[0].performTextInput("cream")
+        rule.onNodeWithText("Show 1 recipe").performClick()
+
+        assertEquals(listOf("include+:leek", "exclude+:cream"), events)
     }
 
     @Test
