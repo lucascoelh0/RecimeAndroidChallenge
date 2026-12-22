@@ -65,6 +65,8 @@ class RecipeListViewModel @Inject constructor(
     fun onExcludeIngredientRemove(name: String) =
         updateQuery { copy(excludeIngredients = excludeIngredients.withoutName(name)) }
 
+    fun onClearFilters() = Unit
+
     fun onRetry() = retries.update { it + 1 }
 
     private fun updateQuery(change: SearchQuery.() -> SearchQuery) =
