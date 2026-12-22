@@ -7,4 +7,5 @@ sealed interface RecipeDetailUiState {
     data object Loading : RecipeDetailUiState
     data class Content(val recipe: Recipe) : RecipeDetailUiState
     data object Error : RecipeDetailUiState
+    data object NotFound : RecipeDetailUiState
 }

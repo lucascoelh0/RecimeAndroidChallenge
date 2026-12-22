@@ -112,8 +112,16 @@ fun RecipeDetailContent(
                     onAction = onRetry,
                     modifier = Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.safeDrawing),
                 )
+                // Trying again cannot help, so the way out is the only action.
+                RecipeDetailUiState.NotFound -> MessageState(
+                    title = stringResource(R.string.detail_not_found_title),
+                    body = stringResource(R.string.detail_not_found_body),
+                    action = stringResource(R.string.detail_not_found_back),
+                    onAction = onBack,
+                    modifier = Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.safeDrawing),
+                )
             }
-            // Loading and error get the floating button too, so every state has a way out.
+            // Loading, error and not found get the floating button too, so every state has a way out.
             if (state !is RecipeDetailUiState.Content) {
                 BackButton(onBack, Modifier.statusBarsPadding().padding(8.dp))
             }
