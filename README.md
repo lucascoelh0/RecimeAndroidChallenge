@@ -10,7 +10,14 @@ You can search recipe titles and descriptions as you type. Filters narrow the re
 
 A recipe opens on a detail page with its ingredients and steps.
 
-<!-- Screenshots: to be decided -->
+<p>
+  <img src="docs/screenshots/list.jpg" width="200" alt="Recipe list with a search bar and a grid of recipe photos">
+  <img src="docs/screenshots/filters.jpg" width="200" alt="Filters sheet with vegetarian on, servings, ingredients and steps">
+  <img src="docs/screenshots/detail.jpg" width="200" alt="Borscht detail page with photo, facts and ingredient quantities">
+  <img src="docs/screenshots/dark.jpg" width="200" alt="Recipe list in dark theme with the vegetarian filter chip">
+</p>
+
+Captured on the Pixel 10 Pro XL emulator.
 
 ## Setup
 
