@@ -6,17 +6,18 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.lcoelho.recime.R
 
 /** Lexend, bundled as one variable font (SIL OFL, see licenses/Lexend-OFL.txt). */
 private val Lexend = FontFamily(
-    lexend(FontWeight.Normal),
-    lexend(FontWeight.Medium),
-    lexend(FontWeight.SemiBold),
-    lexend(FontWeight.Bold),
+    lexendFont(FontWeight.Normal),
+    lexendFont(FontWeight.Medium),
+    lexendFont(FontWeight.SemiBold),
+    lexendFont(FontWeight.Bold),
 )
 
-private fun lexend(weight: FontWeight) = Font(
+private fun lexendFont(weight: FontWeight) = Font(
     resId = R.font.lexend,
     weight = weight,
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
@@ -24,24 +25,28 @@ private fun lexend(weight: FontWeight) = Font(
 
 private val Default = Typography()
 
-private fun TextStyle.lexend(weight: FontWeight? = null) =
-    copy(fontFamily = Lexend, fontWeight = weight ?: fontWeight)
+/**
+ * Sets a style in Lexend. Letter-spacing goes to zero: the Material defaults are
+ * tuned for Roboto, and Lexend is already a wide face.
+ */
+private fun TextStyle.inLexend(weight: FontWeight? = null) =
+    copy(fontFamily = Lexend, fontWeight = weight ?: fontWeight, letterSpacing = 0.sp)
 
 /** The Material type scale, set in Lexend; titles and labels are semibold. */
 val Typography = Typography(
-    displayLarge = Default.displayLarge.lexend(),
-    displayMedium = Default.displayMedium.lexend(),
-    displaySmall = Default.displaySmall.lexend(),
-    headlineLarge = Default.headlineLarge.lexend(FontWeight.SemiBold),
-    headlineMedium = Default.headlineMedium.lexend(FontWeight.SemiBold),
-    headlineSmall = Default.headlineSmall.lexend(FontWeight.SemiBold),
-    titleLarge = Default.titleLarge.lexend(FontWeight.SemiBold),
-    titleMedium = Default.titleMedium.lexend(FontWeight.SemiBold),
-    titleSmall = Default.titleSmall.lexend(FontWeight.SemiBold),
-    bodyLarge = Default.bodyLarge.lexend(),
-    bodyMedium = Default.bodyMedium.lexend(),
-    bodySmall = Default.bodySmall.lexend(),
-    labelLarge = Default.labelLarge.lexend(FontWeight.SemiBold),
-    labelMedium = Default.labelMedium.lexend(FontWeight.SemiBold),
-    labelSmall = Default.labelSmall.lexend(FontWeight.Medium),
+    displayLarge = Default.displayLarge.inLexend(),
+    displayMedium = Default.displayMedium.inLexend(),
+    displaySmall = Default.displaySmall.inLexend(),
+    headlineLarge = Default.headlineLarge.inLexend(FontWeight.SemiBold),
+    headlineMedium = Default.headlineMedium.inLexend(FontWeight.SemiBold),
+    headlineSmall = Default.headlineSmall.inLexend(FontWeight.SemiBold),
+    titleLarge = Default.titleLarge.inLexend(FontWeight.SemiBold),
+    titleMedium = Default.titleMedium.inLexend(FontWeight.SemiBold),
+    titleSmall = Default.titleSmall.inLexend(FontWeight.SemiBold),
+    bodyLarge = Default.bodyLarge.inLexend(),
+    bodyMedium = Default.bodyMedium.inLexend(),
+    bodySmall = Default.bodySmall.inLexend(),
+    labelLarge = Default.labelLarge.inLexend(FontWeight.SemiBold),
+    labelMedium = Default.labelMedium.inLexend(FontWeight.SemiBold),
+    labelSmall = Default.labelSmall.inLexend(FontWeight.Medium),
 )

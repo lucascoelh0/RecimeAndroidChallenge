@@ -4,7 +4,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-private val Marigold = Color(0xFFF5B700)
+internal val Marigold = Color(0xFFF5B700)
 private val Ink = Color(0xFF22201A)
 private val InkMuted = Color(0xFF6B675C)
 private val Paper = Color(0xFFFFFFFF)
@@ -47,7 +47,8 @@ internal val LightColors = lightColorScheme(
 internal val DarkColors = darkColorScheme(
     primary = Marigold,
     onPrimary = Ink,
-    primaryContainer = Color(0xFF3D3214),
+    // A deep amber, not khaki, so the field still reads as marigold in the dark.
+    primaryContainer = Color(0xFF634A00),
     onPrimaryContainer = Color(0xFFFFDF8A),
     secondary = Color(0xFFE3C77A),
     onSecondary = Ink,
