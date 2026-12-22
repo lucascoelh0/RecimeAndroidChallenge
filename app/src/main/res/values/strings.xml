@@ -1,3 +1,69 @@
 <resources>
     <string name="app_name">Recime Android Challenge</string>
+
+    <!-- Recipe list -->
+    <string name="recipe_list_title">Recipes</string>
+    <string name="search_placeholder">Search recipes</string>
+    <string name="search_clear">Clear search</string>
+    <string name="filters_open">Filters</string>
+    <plurals name="filters_open_with_count">
+        <item quantity="one">Filters, %d active</item>
+        <item quantity="other">Filters, %d active</item>
+    </plurals>
+    <plurals name="recipe_count">
+        <item quantity="one">%d recipe</item>
+        <item quantity="other">%d recipes</item>
+    </plurals>
+    <plurals name="servings">
+        <item quantity="one">%d serving</item>
+        <item quantity="other">%d servings</item>
+    </plurals>
+    <string name="diet_vegan">Vegan</string>
+    <string name="diet_vegetarian">Vegetarian</string>
+    <!-- The no-break space keeps the dot with the diet word when the line wraps. -->
+    <string name="recipe_subtitle">%1$s ·&#160;%2$s</string>
+    <string name="recipe_open">open recipe</string>
+    <string name="searching">Searching</string>
+    <string name="loading">Loading recipes</string>
+
+    <!-- Active filter chips -->
+    <string name="chip_vegetarian">Vegetarian</string>
+    <string name="chip_include">+ %s</string>
+    <string name="chip_steps">Steps: %s</string>
+    <string name="chip_remove_action">remove</string>
+    <string name="chip_exclude_description">Leave out %s</string>
+    <string name="chip_include_description">Must include %s</string>
+
+    <!-- Servings -->
+    <string name="servings_any">Any number</string>
+    <string name="servings_between">%1$d to %2$d</string>
+    <string name="servings_at_least">%d or more</string>
+    <string name="servings_up_to">Up to %d</string>
+    <string name="chip_servings">Serves %s</string>
+
+    <!-- States -->
+    <string name="empty_title">No recipes match</string>
+    <string name="empty_body">Try removing a filter or searching for something else.</string>
+    <string name="empty_clear_filters">Clear filters</string>
+    <string name="error_title">Recipes didn’t load</string>
+    <string name="error_body">Something went wrong reading the recipes.</string>
+    <string name="error_retry">Try again</string>
+
+    <!-- Filters sheet -->
+    <string name="filters_title">Filters</string>
+    <string name="filters_reset">Reset</string>
+    <string name="filters_vegetarian">Vegetarian only</string>
+    <string name="filters_vegetarian_hint">Includes vegan recipes</string>
+    <string name="filters_servings">Servings</string>
+    <string name="filters_include">Must include</string>
+    <string name="filters_exclude">Leave out</string>
+    <string name="filters_ingredient_hint">Add an ingredient</string>
+    <string name="filters_ingredient_add">Add %s</string>
+    <string name="filters_steps">In the steps</string>
+    <string name="filters_steps_hint">e.g. oven, blender</string>
+    <plurals name="filters_show_results">
+        <item quantity="one">Show %d recipe</item>
+        <item quantity="other">Show %d recipes</item>
+    </plurals>
+    <string name="filters_show">Show recipes</string>
 </resources>

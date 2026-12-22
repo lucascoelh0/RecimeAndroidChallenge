@@ -261,6 +261,24 @@ class RecipeListViewModelTest {
     }
 
     @Test
+    fun `clearing filters keeps the search text and searches at once`() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.onQueryChange("chi")
+        viewModel.onInstructionsTextChange("bake")
+        viewModel.onVegetarianToggle(true)
+        viewModel.onServingsChange(min = 2, max = 4)
+        viewModel.onIncludeIngredientAdd("Garlic")
+        viewModel.onExcludeIngredientAdd("Mushroom")
+        advanceUntilIdle()
+
+        viewModel.onClearFilters()
+        runCurrent()
+
+        assertEquals(SearchQuery(text = "chi"), viewModel.query)
+        assertEquals(SearchQuery(text = "chi"), api.queries.last())
+    }
+
+    @Test
     fun `a new search keeps the current results on screen while it runs`() = runTest {
         api.respond { query -> if (query.vegetarianOnly) listOf(VEG) else listOf(VEG, MEAT) }
         val viewModel = loadedViewModel()

@@ -12,4 +12,15 @@ data class SearchQuery(
     val includeIngredients: Set<String> = emptySet(),
     val excludeIngredients: Set<String> = emptySet(),
     val instructionsText: String = "",
-)
+) {
+    /**
+     * How many filters are set besides the search text: the servings range counts
+     * once, each ingredient counts on its own.
+     */
+    val activeFilterCount: Int
+        get() = listOf(
+            vegetarianOnly,
+            minServings != null || maxServings != null,
+            instructionsText.isNotBlank(),
+        ).count { it } + includeIngredients.size + excludeIngredients.size
+}
