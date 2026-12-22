@@ -29,21 +29,25 @@ class FakeRecipeApi(
     private val cacheLock = Mutex()
     private var cachedRecipes: List<RecipeDto>? = null
 
-    override suspend fun getRecipe(id: String): RecipeDto =
+    // All of the "server" work, filtering included, runs on ioDispatcher, never on
+    // the caller's (Main, from a ViewModel).
+    override suspend fun getRecipe(id: String): RecipeDto = withContext(ioDispatcher) {
         loadRecipes().firstOrNull { it.id == id } ?: throw RecipeNotFoundException(id)
-
-    override suspend fun searchRecipes(query: SearchQuery): List<RecipeDto> {
-        val filter = RecipeFilter(query)
-        return loadRecipes().filter(filter::matches)
     }
+
+    override suspend fun searchRecipes(query: SearchQuery): List<RecipeDto> =
+        withContext(ioDispatcher) {
+            val filter = RecipeFilter(query)
+            loadRecipes().filter(filter::matches)
+        }
 
     /**
      * Parses the document once and serves later calls from memory; each call still
      * pays [latency]. A failed parse is not cached, so the next call retries.
      */
-    private suspend fun loadRecipes(): List<RecipeDto> = withContext(ioDispatcher) {
+    private suspend fun loadRecipes(): List<RecipeDto> {
         delay(latency)
-        cacheLock.withLock {
+        return cacheLock.withLock {
             cachedRecipes ?: parseRecipes(loadJson()).also { cachedRecipes = it }
         }
     }
