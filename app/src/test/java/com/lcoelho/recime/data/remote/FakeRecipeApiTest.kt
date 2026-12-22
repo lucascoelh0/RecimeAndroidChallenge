@@ -176,6 +176,54 @@ class FakeRecipeApiTest {
         assertEquals(emptyList<String>(), search(SearchQuery(instructionsText = "porridge")))
     }
 
+    // Accents: every text field ignores them, in the query and in the data.
+    // Letters that are not a letter plus an accent (ø, æ, ß) are out of scope.
+
+    private suspend fun TestScope.searchAccented(query: SearchQuery): List<String> =
+        api(ACCENTED_FIXTURE).searchRecipes(query).map { it.id }
+
+    @Test
+    fun `text without accents matches accented text`() = runTest {
+        assertEquals(listOf(LASAGNE), searchAccented(SearchQuery(text = "bechamel")))
+    }
+
+    @Test
+    fun `accented text matches text without accents`() = runTest {
+        assertEquals(listOf(POPPERS), searchAccented(SearchQuery(text = "jalapeño")))
+    }
+
+    @Test
+    fun `accents and case are ignored together`() = runTest {
+        assertEquals(listOf(LASAGNE), searchAccented(SearchQuery(text = "BÉCHAMEL")))
+    }
+
+    @Test
+    fun `include ignores accents in ingredient names`() = runTest {
+        assertEquals(
+            listOf(LASAGNE),
+            searchAccented(SearchQuery(includeIngredients = setOf("creme fraiche"))),
+        )
+    }
+
+    @Test
+    fun `exclude ignores accents in ingredient names`() = runTest {
+        assertEquals(
+            listOf(POPPERS, ACAI, PINA),
+            searchAccented(SearchQuery(excludeIngredients = setOf("creme fraiche"))),
+        )
+    }
+
+    @Test
+    fun `instructions text ignores accents`() = runTest {
+        assertEquals(listOf(LASAGNE), searchAccented(SearchQuery(instructionsText = "ragu")))
+    }
+
+    @Test
+    fun `cedilla and tilde are ignored like other accents`() = runTest {
+        assertEquals(listOf(ACAI), searchAccented(SearchQuery(text = "acai")))
+        assertEquals(listOf(PINA), searchAccented(SearchQuery(text = "pina")))
+    }
+
     // Combining filters and edge cases
 
     @Test
@@ -288,6 +336,42 @@ class FakeRecipeApiTest {
         const val LEMON_TART = "lemon-tart"
         const val STOCK = "stock"
         val ALL = listOf(RISOTTO, CURRY, CONGEE, ROAST_CHICKEN, LEMON_TART, STOCK)
+
+        const val LASAGNE = "lasagne"
+        const val POPPERS = "poppers"
+        const val ACAI = "acai"
+        const val PINA = "pina"
+
+        val ACCENTED_FIXTURE = """
+            {
+              "recipes": [
+                {
+                  "id": "lasagne", "title": "Lasagne",
+                  "description": "Layers of ragù and béchamel.", "servings": 6,
+                  "ingredients": [{ "name": "crème fraîche" }, { "name": "pasta sheets" }],
+                  "instructions": ["Spoon the ragù over the pasta."]
+                },
+                {
+                  "id": "poppers", "title": "Jalapeno Poppers",
+                  "description": "Stuffed chillies.", "servings": 4,
+                  "ingredients": [{ "name": "cream cheese" }],
+                  "instructions": ["Bake until golden."]
+                },
+                {
+                  "id": "acai", "title": "Açaí Bowl",
+                  "description": "Frozen berries with granola.", "servings": 1,
+                  "ingredients": [{ "name": "berries" }],
+                  "instructions": ["Blend and top."]
+                },
+                {
+                  "id": "pina", "title": "Piña Colada",
+                  "description": "Pineapple and coconut.", "servings": 2,
+                  "ingredients": [{ "name": "pineapple" }],
+                  "instructions": ["Shake with ice."]
+                }
+              ]
+            }
+        """.trimIndent()
 
         val FIXTURE = """
             {
