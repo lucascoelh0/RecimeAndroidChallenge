@@ -2,6 +2,8 @@ package com.lcoelho.recime.ui.recipelist
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -89,6 +91,16 @@ class RecipeListContentTest {
 
         rule.onNodeWithText("No recipes match").assertIsDisplayed()
         rule.onNodeWithText("Clear filters").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the vegetarian switch is named and the whole row toggles it`() {
+        show(RecipeListUiState(results = RecipeResults.Content(listOf(RISOTTO))))
+
+        rule.onNodeWithContentDescription("Filters").performClick()
+        rule.onNode(hasText("Vegetarian only") and isToggleable()).performClick()
+
+        assertEquals(listOf("vegetarian:true"), events)
     }
 
     @Test
