@@ -20,6 +20,8 @@
     </plurals>
     <string name="diet_vegan">Vegan</string>
     <string name="diet_vegetarian">Vegetarian</string>
+    <string name="diet_gluten_free">Gluten-free</string>
+    <string name="diet_dairy_free">Dairy-free</string>
     <!-- The no-break space keeps the dot with the diet word when the line wraps. -->
     <string name="recipe_subtitle">%1$s ·&#160;%2$s</string>
     <string name="recipe_open">open recipe</string>
@@ -66,4 +68,13 @@
         <item quantity="other">Show %d recipes</item>
     </plurals>
     <string name="filters_show">Show recipes</string>
+
+    <!-- Recipe detail -->
+    <string name="navigate_back">Back</string>
+    <string name="detail_ingredients">Ingredients</string>
+    <string name="detail_steps">Steps</string>
+    <string name="detail_to_taste">to taste</string>
+    <string name="detail_step_description">Step %1$d: %2$s</string>
+    <string name="detail_error_title">This recipe didn’t load</string>
+    <string name="detail_error_body">Check your connection and try again.</string>
 </resources>

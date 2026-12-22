@@ -5,7 +5,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 internal val Marigold = Color(0xFFF5B700)
-private val Ink = Color(0xFF22201A)
+internal val Ink = Color(0xFF22201A)
 private val InkMuted = Color(0xFF6B675C)
 private val Paper = Color(0xFFFFFFFF)
 
