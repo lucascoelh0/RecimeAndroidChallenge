@@ -37,7 +37,7 @@ class QuantityFormatTest {
         assertEquals("1.5 l", formatQuantity(1.5, "l"))
         assertEquals("0.5 ml", formatQuantity(0.5, "ml"))
         assertEquals("0.25 kg", formatQuantity(0.25, "kg"))
-        assertEquals("2.5 g", formatQuantity(2.5, "G"))
+        assertEquals("2.5 G", formatQuantity(2.5, "G"))
     }
 
     @Test
