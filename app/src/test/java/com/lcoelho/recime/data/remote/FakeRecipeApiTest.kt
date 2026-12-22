@@ -1,6 +1,7 @@
 package com.lcoelho.recime.data.remote
 
 import com.lcoelho.recime.model.SearchQuery
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -14,6 +15,7 @@ import kotlin.time.Duration.Companion.milliseconds
  * The search rules of the recipes endpoint. These tests are the specification:
  * agree on a rule change before editing them.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class FakeRecipeApiTest {
 
     private fun TestScope.api(json: String = FIXTURE) = FakeRecipeApi(

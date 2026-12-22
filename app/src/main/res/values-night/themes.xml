@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark: the same warm near-black as the Compose dark background, so launch does not flash white. -->
+    <style name="Theme.RecimeAndroidChallenge" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF17150F</item>
+    </style>
+</resources>
