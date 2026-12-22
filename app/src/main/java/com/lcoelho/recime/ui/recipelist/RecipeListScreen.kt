@@ -223,14 +223,6 @@ private fun MessageState(
     }
 }
 
-/** Filters set besides the search text; the badge on the Filters button counts these. */
-internal val SearchQuery.activeFilterCount: Int
-    get() = listOf(
-        vegetarianOnly,
-        minServings != null || maxServings != null,
-        instructionsText.isNotBlank(),
-    ).count { it } + includeIngredients.size + excludeIngredients.size
-
 private fun RecipeResults.countOrNull(): Int? = when (this) {
     is RecipeResults.Content -> recipes.size
     RecipeResults.Empty -> 0
