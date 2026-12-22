@@ -32,7 +32,6 @@ import com.lcoelho.recime.R
 import com.lcoelho.recime.model.DietaryAttribute
 import com.lcoelho.recime.model.Recipe
 
-/** A square photo with the title and "4 servings · Vegan" under it. No elevation. */
 @Composable
 internal fun RecipeCard(recipe: Recipe, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(

@@ -28,6 +28,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,21 +37,27 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.lcoelho.recime.R
 import com.lcoelho.recime.model.SearchQuery
+import com.lcoelho.recime.ui.theme.Marigold
 import kotlin.math.roundToInt
 
 /** The slider's ends mean "no limit": at 1 there is no minimum, at 8 no maximum. */
@@ -205,16 +213,50 @@ private fun SectionLabel(text: String) {
 @Composable
 private fun ServingsSlider(min: Int?, max: Int?, onChange: (min: Int?, max: Int?) -> Unit) {
     val range = (min ?: SERVINGS_MIN).toFloat()..(max ?: SERVINGS_MAX).toFloat()
-    Text(servingsLabel(min, max), style = MaterialTheme.typography.bodyLarge)
+    val sliderName = stringResource(R.string.filters_servings)
+    // A thin track: the chosen range in marigold, the rest neutral, so an idle slider
+    // never outweighs the Show button and left-out servings never look selected.
+    val colors = SliderDefaults.colors(
+        thumbColor = MaterialTheme.colorScheme.onSurface,
+        activeTrackColor = Marigold,
+        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+        activeTickColor = Color.Transparent,
+        inactiveTickColor = Color.Transparent,
+    )
+    Text(
+        text = servingsLabel(min, max),
+        style = MaterialTheme.typography.bodyLarge,
+        // TalkBack announces "2 to 4" as a thumb moves, instead of bare numbers.
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+    val sliderState = remember {
+        RangeSliderState(
+            startValue = range.start,
+            endValue = range.endInclusive,
+            steps = SERVINGS_MAX - SERVINGS_MIN - 1,
+            trackRange = SERVINGS_MIN.toFloat()..SERVINGS_MAX.toFloat(),
+        )
+    }
+    // The query is the source of truth: a reset or a removed chip moves the thumbs.
+    sliderState.startValue = range.start
+    sliderState.endValue = range.endInclusive
     RangeSlider(
-        value = range,
+        state = sliderState,
         onValueChange = { value ->
             val start = value.start.roundToInt()
             val end = value.endInclusive.roundToInt()
             onChange(start.takeIf { it > SERVINGS_MIN }, end.takeIf { it < SERVINGS_MAX })
         },
-        valueRange = SERVINGS_MIN.toFloat()..SERVINGS_MAX.toFloat(),
-        steps = SERVINGS_MAX - SERVINGS_MIN - 1,
+        colors = colors,
+        track = { state ->
+            SliderDefaults.Track(
+                rangeSliderState = state,
+                colors = colors,
+                drawStopIndicator = null,
+                modifier = Modifier.height(6.dp),
+            )
+        },
+        modifier = Modifier.semantics { contentDescription = sliderName },
     )
 }
 
@@ -258,7 +300,7 @@ private fun IngredientEditor(
             modifier = Modifier.padding(top = 8.dp),
         ) {
             ingredients.forEach { name ->
-                val removeLabel = stringResource(R.string.chip_remove, name)
+                val removeAction = stringResource(R.string.chip_remove_action)
                 InputChip(
                     selected = !struck,
                     onClick = { onRemove(name) },
@@ -273,7 +315,9 @@ private fun IngredientEditor(
                         )
                     },
                     shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.semantics { contentDescription = removeLabel },
+                    modifier = Modifier.semantics {
+                        onClick(label = removeAction) { onRemove(name); true }
+                    },
                 )
             }
         }

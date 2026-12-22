@@ -1,16 +1,24 @@
 package com.lcoelho.recime.ui.recipelist
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,20 +41,28 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lcoelho.recime.R
 import com.lcoelho.recime.model.SearchQuery
 
+/** Widest the search field grows on a tablet or in landscape. */
+private val SearchMaxWidth = 560.dp
+
 /**
  * The marigold field: title, Filters button, search field, and one chip per active
- * filter, so whatever narrows the results stays in sight.
+ * filter, so whatever narrows the results stays in sight. On a wide or short window
+ * the title, search and Filters button share one row, so the results keep the height.
  */
 @Composable
 internal fun RecipeListHeader(
     query: SearchQuery,
+    wide: Boolean,
+    margin: Dp,
     onQueryChange: (String) -> Unit,
     onOpenFilters: () -> Unit,
     onVegetarianToggle: (Boolean) -> Unit,
@@ -64,25 +80,37 @@ internal fun RecipeListHeader(
     ) {
         Column(
             Modifier
-                .statusBarsPadding()
-                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 16.dp),
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                .padding(top = 8.dp, bottom = 16.dp)
+                .animateContentSize(),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.recipe_list_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                FiltersButton(count = query.activeFilterCount, onClick = onOpenFilters)
+            if (wide) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = margin, end = margin - 8.dp),
+                ) {
+                    Title()
+                    Spacer(Modifier.width(24.dp))
+                    Box(Modifier.weight(1f)) {
+                        SearchField(query.text, onQueryChange, Modifier.widthIn(max = SearchMaxWidth))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    FiltersButton(count = query.activeFilterCount, onClick = onOpenFilters)
+                }
+            } else {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = margin, end = margin - 8.dp),
+                ) {
+                    Title(Modifier.weight(1f))
+                    FiltersButton(count = query.activeFilterCount, onClick = onOpenFilters)
+                }
+                Spacer(Modifier.height(8.dp))
+                SearchField(query.text, onQueryChange, Modifier.padding(horizontal = margin))
             }
-            Spacer(Modifier.height(8.dp))
-            SearchField(
-                text = query.text,
-                onTextChange = onQueryChange,
-                modifier = Modifier.padding(end = 8.dp),
-            )
             ActiveFilterChips(
                 query = query,
+                margin = margin,
                 onVegetarianToggle = onVegetarianToggle,
                 onServingsChange = onServingsChange,
                 onIncludeIngredientRemove = onIncludeIngredientRemove,
@@ -91,6 +119,15 @@ internal fun RecipeListHeader(
             )
         }
     }
+}
+
+@Composable
+private fun Title(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.recipe_list_title),
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -147,10 +184,23 @@ private fun SearchField(text: String, onTextChange: (String) -> Unit, modifier: 
     )
 }
 
-/** One removable chip per filter. Excluded ingredients stay visible, struck through. */
+/** One filter shown as a chip: what it says, what TalkBack reads, and how to drop it. */
+private class ActiveFilter(
+    val key: String,
+    val label: String,
+    val description: String,
+    val struck: Boolean = false,
+    val onRemove: () -> Unit,
+)
+
+/**
+ * One removable chip per filter, scrolling from screen edge to screen edge. Excluded
+ * ingredients stay visible, struck through. Chips fade in and out as filters change.
+ */
 @Composable
 private fun ActiveFilterChips(
     query: SearchQuery,
+    margin: Dp,
     onVegetarianToggle: (Boolean) -> Unit,
     onServingsChange: (min: Int?, max: Int?) -> Unit,
     onIncludeIngredientRemove: (String) -> Unit,
@@ -158,57 +208,60 @@ private fun ActiveFilterChips(
     onInstructionsTextChange: (String) -> Unit,
 ) {
     if (query.activeFilterCount == 0) return
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
-            .padding(top = 12.dp)
-            .horizontalScroll(rememberScrollState()),
-    ) {
+    val filters = buildList {
         if (query.vegetarianOnly) {
             val label = stringResource(R.string.chip_vegetarian)
-            FilterChip(label, label, onRemove = { onVegetarianToggle(false) })
+            add(ActiveFilter("vegetarian", label, label) { onVegetarianToggle(false) })
         }
         if (query.minServings != null || query.maxServings != null) {
             val label = stringResource(R.string.chip_servings, servingsLabel(query.minServings, query.maxServings))
-            FilterChip(label, label, onRemove = { onServingsChange(null, null) })
+            add(ActiveFilter("servings", label, label) { onServingsChange(null, null) })
         }
         query.includeIngredients.forEach { name ->
-            FilterChip(
-                label = stringResource(R.string.chip_include, name),
-                description = stringResource(R.string.chip_include_description, name),
-                onRemove = { onIncludeIngredientRemove(name) },
+            add(
+                ActiveFilter(
+                    key = "include:$name",
+                    label = stringResource(R.string.chip_include, name),
+                    description = stringResource(R.string.chip_include_description, name),
+                ) { onIncludeIngredientRemove(name) },
             )
         }
         query.excludeIngredients.forEach { name ->
-            FilterChip(
-                label = name,
-                description = stringResource(R.string.chip_exclude_description, name),
-                struck = true,
-                onRemove = { onExcludeIngredientRemove(name) },
+            add(
+                ActiveFilter(
+                    key = "exclude:$name",
+                    label = name,
+                    description = stringResource(R.string.chip_exclude_description, name),
+                    struck = true,
+                ) { onExcludeIngredientRemove(name) },
             )
         }
         if (query.instructionsText.isNotBlank()) {
             val label = stringResource(R.string.chip_steps, query.instructionsText.trim())
-            FilterChip(label, label, onRemove = { onInstructionsTextChange("") })
+            add(ActiveFilter("steps", label, label) { onInstructionsTextChange("") })
+        }
+    }
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(horizontal = margin),
+        modifier = Modifier.padding(top = 12.dp),
+    ) {
+        items(filters.size, key = { filters[it].key }) { index ->
+            FilterChip(filters[index], Modifier.animateItem())
         }
     }
 }
 
 @Composable
-private fun FilterChip(
-    label: String,
-    description: String,
-    onRemove: () -> Unit,
-    struck: Boolean = false,
-) {
-    val removeLabel = stringResource(R.string.chip_remove, description)
+private fun FilterChip(filter: ActiveFilter, modifier: Modifier = Modifier) {
+    val removeAction = stringResource(R.string.chip_remove_action)
     InputChip(
         selected = false,
-        onClick = onRemove,
+        onClick = filter.onRemove,
         label = {
             Text(
-                text = label,
-                textDecoration = if (struck) TextDecoration.LineThrough else null,
+                text = filter.label,
+                textDecoration = if (filter.struck) TextDecoration.LineThrough else null,
             )
         },
         trailingIcon = {
@@ -225,7 +278,11 @@ private fun FilterChip(
             trailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         border = null,
-        modifier = Modifier.semantics { contentDescription = removeLabel },
+        // TalkBack reads "Leave out mushroom, double-tap to remove".
+        modifier = modifier.semantics {
+            contentDescription = filter.description
+            onClick(label = removeAction) { filter.onRemove(); true }
+        },
     )
 }
 

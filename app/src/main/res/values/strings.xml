@@ -20,15 +20,17 @@
     </plurals>
     <string name="diet_vegan">Vegan</string>
     <string name="diet_vegetarian">Vegetarian</string>
-    <string name="recipe_subtitle">%1$s · %2$s</string>
+    <!-- The no-break space keeps the dot with the diet word when the line wraps. -->
+    <string name="recipe_subtitle">%1$s ·&#160;%2$s</string>
     <string name="recipe_open">open recipe</string>
     <string name="searching">Searching</string>
+    <string name="loading">Loading recipes</string>
 
     <!-- Active filter chips -->
     <string name="chip_vegetarian">Vegetarian</string>
     <string name="chip_include">+ %s</string>
     <string name="chip_steps">Steps: %s</string>
-    <string name="chip_remove">Remove filter %s</string>
+    <string name="chip_remove_action">remove</string>
     <string name="chip_exclude_description">Leave out %s</string>
     <string name="chip_include_description">Must include %s</string>
 

@@ -41,7 +41,7 @@ private val filteredQuery = SearchQuery(
 )
 
 @Composable
-private fun Preview(state: RecipeListUiState, filtersOpen: Boolean = false) {
+private fun Preview(state: RecipeListUiState) {
     RecimeTheme {
         RecipeListContent(
             state = state,
@@ -56,7 +56,6 @@ private fun Preview(state: RecipeListUiState, filtersOpen: Boolean = false) {
             onClearFilters = {},
             onRetry = {},
             onRecipeClick = {},
-            initialFiltersOpen = filtersOpen,
         )
     }
 }
@@ -100,7 +99,8 @@ private fun LargeFontPreview() = Preview(
     RecipeListUiState(query = filteredQuery, results = RecipeResults.Content(previewRecipes)),
 )
 
-@Preview(name = "Tablet landscape", device = Devices.TABLET, showSystemUi = true)
+@Preview(name = "Tablet", device = Devices.TABLET, showSystemUi = true)
+@Preview(name = "Phone landscape", device = "spec:width=891dp,height=411dp", showSystemUi = true)
 @Composable
 private fun TabletPreview() = Preview(RecipeListUiState(results = RecipeResults.Content(previewRecipes)))
 
