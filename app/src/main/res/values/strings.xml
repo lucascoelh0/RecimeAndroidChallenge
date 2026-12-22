@@ -20,6 +20,8 @@
     </plurals>
     <string name="diet_vegan">Vegan</string>
     <string name="diet_vegetarian">Vegetarian</string>
+    <string name="diet_gluten_free">Gluten-free</string>
+    <string name="diet_dairy_free">Dairy-free</string>
     <!-- The no-break space keeps the dot with the diet word when the line wraps. -->
     <string name="recipe_subtitle">%1$s ·&#160;%2$s</string>
     <string name="recipe_open">open recipe</string>
@@ -66,4 +68,41 @@
         <item quantity="other">Show %d recipes</item>
     </plurals>
     <string name="filters_show">Show recipes</string>
+
+    <!-- Recipe detail -->
+    <string name="navigate_back">Back</string>
+    <string name="detail_ingredients">Ingredients</string>
+    <string name="detail_steps">Steps</string>
+    <string name="detail_to_taste">to taste</string>
+    <string name="detail_step_description">Step %1$d: %2$s</string>
+    <string name="detail_error_title">This recipe didn’t load</string>
+    <string name="detail_error_body">Something went wrong reading this recipe.</string>
+    <!-- A no-break space before the dot keeps it on the line it follows. -->
+    <string name="facts_separator">"&#160;· "</string>
+    <string name="detail_loading">Loading recipe</string>
+    <string name="detail_ingredient_to_taste">%1$s, to taste</string>
+    <plurals name="unit_teaspoon">
+        <item quantity="one">teaspoon</item>
+        <item quantity="other">teaspoons</item>
+    </plurals>
+    <plurals name="unit_tablespoon">
+        <item quantity="one">tablespoon</item>
+        <item quantity="other">tablespoons</item>
+    </plurals>
+    <plurals name="unit_gram">
+        <item quantity="one">gram</item>
+        <item quantity="other">grams</item>
+    </plurals>
+    <plurals name="unit_kilogram">
+        <item quantity="one">kilogram</item>
+        <item quantity="other">kilograms</item>
+    </plurals>
+    <plurals name="unit_milliliter">
+        <item quantity="one">milliliter</item>
+        <item quantity="other">milliliters</item>
+    </plurals>
+    <plurals name="unit_liter">
+        <item quantity="one">liter</item>
+        <item quantity="other">liters</item>
+    </plurals>
 </resources>
