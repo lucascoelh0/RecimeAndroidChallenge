@@ -75,7 +75,7 @@ class RecipeRepositoryTest {
 
         val result = repository.getRecipe("missing")
 
-        assertTrue(result.exceptionOrNull() is RecipeNotFoundException)
+        assertTrue(result.exceptionOrNull() is UnknownRecipeException)
     }
 
     @Test

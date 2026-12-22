@@ -1,6 +1,7 @@
 package com.lcoelho.recime.data
 
 import com.lcoelho.recime.data.remote.RecipeApi
+import com.lcoelho.recime.data.remote.RecipeNotFoundException
 import com.lcoelho.recime.data.remote.dto.IngredientDto
 import com.lcoelho.recime.data.remote.dto.RecipeDto
 import com.lcoelho.recime.model.DietaryAttribute
@@ -16,8 +17,14 @@ class RecipeRepository @Inject constructor(private val api: RecipeApi) {
     suspend fun searchRecipes(query: SearchQuery): Result<List<Recipe>> =
         resultOf { api.searchRecipes(query).map { it.toRecipe() } }
 
-    suspend fun getRecipe(id: String): Result<Recipe> =
-        resultOf { api.getRecipe(id).toRecipe() }
+    /** Fails with [UnknownRecipeException] when the backend does not know [id]. */
+    suspend fun getRecipe(id: String): Result<Recipe> = resultOf {
+        try {
+            api.getRecipe(id).toRecipe()
+        } catch (e: RecipeNotFoundException) {
+            throw UnknownRecipeException(id, e)
+        }
+    }
 
     /** Like runCatching, but lets cancellation through so cancelled work stays cancelled. */
     private inline fun <T> resultOf(block: () -> T): Result<T> =
