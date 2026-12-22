@@ -1,5 +1,6 @@
 package com.lcoelho.recime.ui.recipelist
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lcoelho.recime.data.RecipeRepository
@@ -25,14 +26,24 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.serialization.json.Json
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class RecipeListViewModel @Inject constructor(
+    private val savedState: SavedStateHandle,
     private val repository: RecipeRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(RecipeListUiState())
+    /** The query is saved as JSON, so the search and filters survive process death. */
+    private val _uiState = MutableStateFlow(
+        RecipeListUiState(
+            query = savedState.get<String>(QUERY_KEY)
+                ?.let { Json.decodeFromString<SearchQuery>(it) }
+                ?: SearchQuery(),
+        ),
+    )
     val uiState: StateFlow<RecipeListUiState> = _uiState.asStateFlow()
 
     /** Bumped by [onRetry] so the same query runs again. */
@@ -70,8 +81,10 @@ class RecipeListViewModel @Inject constructor(
 
     fun onRetry() = retries.update { it + 1 }
 
-    private fun updateQuery(change: SearchQuery.() -> SearchQuery) =
-        _uiState.update { it.copy(query = it.query.change()) }
+    private fun updateQuery(change: SearchQuery.() -> SearchQuery) {
+        val state = _uiState.updateAndGet { it.copy(query = it.query.change()) }
+        savedState[QUERY_KEY] = Json.encodeToString(state.query)
+    }
 
     /**
      * The query to search with. A change to the text fields waits for typing to pause;
@@ -96,6 +109,7 @@ class RecipeListViewModel @Inject constructor(
 
     private companion object {
         val SEARCH_DEBOUNCE = 300.milliseconds
+        const val QUERY_KEY = "query"
     }
 }
 
