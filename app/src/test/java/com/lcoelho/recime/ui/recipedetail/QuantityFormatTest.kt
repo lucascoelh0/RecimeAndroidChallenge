@@ -1,0 +1,54 @@
+package com.lcoelho.recime.ui.recipedetail
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class QuantityFormatTest {
+
+    @Test
+    fun `whole numbers drop the decimals`() {
+        assertEquals("400 g", formatQuantity(400.0, "g"))
+        assertEquals("2 tbsp", formatQuantity(2.0, "tbsp"))
+    }
+
+    @Test
+    fun `no unit shows the number alone`() {
+        assertEquals("2", formatQuantity(2.0, null))
+    }
+
+    @Test
+    fun `spoons and counted items use fractions`() {
+        assertEquals("½ tsp", formatQuantity(0.5, "tsp"))
+        assertEquals("¼", formatQuantity(0.25, null))
+        assertEquals("¾ tbsp", formatQuantity(0.75, "tbsp"))
+        assertEquals("⅓ tsp", formatQuantity(1.0 / 3, "tsp"))
+        assertEquals("⅔", formatQuantity(2.0 / 3, null))
+    }
+
+    @Test
+    fun `a whole part joins its fraction`() {
+        assertEquals("1½", formatQuantity(1.5, null))
+        assertEquals("2¼ tbsp", formatQuantity(2.25, "tbsp"))
+    }
+
+    @Test
+    fun `metric units keep decimals`() {
+        assertEquals("1.5 l", formatQuantity(1.5, "l"))
+        assertEquals("0.5 ml", formatQuantity(0.5, "ml"))
+        assertEquals("0.25 kg", formatQuantity(0.25, "kg"))
+        assertEquals("2.5 g", formatQuantity(2.5, "G"))
+    }
+
+    @Test
+    fun `a value with no common fraction keeps up to two decimals`() {
+        assertEquals("0.3 tsp", formatQuantity(0.3, "tsp"))
+        assertEquals("1.13", formatQuantity(1.125, null))
+    }
+
+    @Test
+    fun `a missing quantity means to taste`() {
+        assertNull(formatQuantity(null, null))
+        assertNull(formatQuantity(null, "g"))
+    }
+}
