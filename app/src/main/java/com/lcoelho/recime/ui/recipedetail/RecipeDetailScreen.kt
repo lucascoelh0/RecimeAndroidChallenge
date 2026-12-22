@@ -21,17 +21,16 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,16 +45,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -67,6 +62,8 @@ import com.lcoelho.recime.R
 import com.lcoelho.recime.model.DietaryAttribute
 import com.lcoelho.recime.model.Ingredient
 import com.lcoelho.recime.model.Recipe
+import com.lcoelho.recime.ui.common.BackIconButton
+import com.lcoelho.recime.ui.common.MessageState
 import com.lcoelho.recime.ui.common.RecipePhoto
 import com.lcoelho.recime.ui.theme.Ink
 import com.lcoelho.recime.ui.theme.Marigold
@@ -98,7 +95,13 @@ fun RecipeDetailContent(
                     )
                 }
                 is RecipeDetailUiState.Content -> RecipeDetailBody(state.recipe, onBack)
-                RecipeDetailUiState.Error -> ErrorMessage(onRetry, Modifier.align(Alignment.Center))
+                RecipeDetailUiState.Error -> MessageState(
+                    title = stringResource(R.string.detail_error_title),
+                    body = stringResource(R.string.detail_error_body),
+                    action = stringResource(R.string.error_retry),
+                    onAction = onRetry,
+                    modifier = Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.safeDrawing),
+                )
             }
             // Loading and error get the floating button too, so every state has a way out.
             if (state !is RecipeDetailUiState.Content) {
@@ -117,16 +120,12 @@ private fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
     ) {
-        IconButton(onClick = onBack) {
-            Icon(
-                painterResource(R.drawable.ic_arrow_back),
-                contentDescription = stringResource(R.string.navigate_back),
-            )
-        }
+        BackIconButton(onBack)
     }
 }
 
-private val StatusBarShade = 96.dp
+/** The floating Back button: 8dp of space around a 48dp disc. */
+private val FloatingBackBottom = 64.dp
 
 /**
  * White status bar icons over the photo; once the bar covers it, the theme's own.
@@ -155,12 +154,7 @@ private fun CollapsedTopBar(title: String, onBack: () -> Unit) {
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                     .padding(horizontal = 4.dp, vertical = 4.dp),
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painterResource(R.drawable.ic_arrow_back),
-                        contentDescription = stringResource(R.string.navigate_back),
-                    )
-                }
+                BackIconButton(onBack)
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
@@ -188,25 +182,22 @@ private fun RecipeDetailBody(recipe: Recipe, onBack: () -> Unit) {
         // 4:3, but never more than half of a short window, so the title stays in view.
         val photoHeight = min(min(maxWidth * 0.75f, maxHeight * 0.5f), 480.dp)
         val scrollState = rememberScrollState()
-        val photoHeightPx = with(LocalDensity.current) { photoHeight.toPx() }
-        val collapsed by remember(photoHeightPx) {
-            derivedStateOf { scrollState.value > photoHeightPx * 0.7f }
+        val density = LocalDensity.current
+        val statusBarHeight = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
+        // Collapse when the photo's bottom edge reaches the floating button, so the
+        // button never sits on the title, however short the photo is.
+        val collapseAtPx = with(density) {
+            (photoHeight - statusBarHeight - FloatingBackBottom).coerceAtLeast(0.dp).toPx()
+        }
+        val collapsed by remember(collapseAtPx) {
+            derivedStateOf { scrollState.value > collapseAtPx }
         }
         StatusBarIcons(lightIcons = !collapsed)
         Column(Modifier.fillMaxSize().verticalScroll(scrollState)) {
-            Box {
-                RecipePhoto(
-                    imageUrl = recipe.imageUrl,
-                    modifier = Modifier.fillMaxWidth().height(photoHeight),
-                )
-                // A soft shade behind the status bar, so the clock stays readable on a light photo.
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(StatusBarShade)
-                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent))),
-                )
-            }
+            RecipePhoto(
+                imageUrl = recipe.imageUrl,
+                modifier = Modifier.fillMaxWidth().height(photoHeight),
+            )
             Column(
                 Modifier
                     .windowInsetsPadding(
@@ -244,7 +235,17 @@ private fun RecipeDetailBody(recipe: Recipe, onBack: () -> Unit) {
             }
         }
         AnimatedVisibility(visible = !collapsed, enter = fadeIn(), exit = fadeOut()) {
-            BackButton(onBack, Modifier.statusBarsPadding().padding(8.dp))
+            Box {
+                // Fixed behind the status bar while the white icons show, so the clock
+                // stays readable on a light photo at any scroll position.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(statusBarHeight + 24.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.5f), Color.Transparent))),
+                )
+                BackButton(onBack, Modifier.statusBarsPadding().padding(8.dp))
+            }
         }
         AnimatedVisibility(visible = collapsed, enter = fadeIn(), exit = fadeOut()) {
             CollapsedTopBar(recipe.title, onBack)
@@ -267,16 +268,25 @@ private fun SectionTitle(text: String) {
 private fun IngredientsSection(ingredients: List<Ingredient>, modifier: Modifier = Modifier) {
     Column(modifier) {
         SectionTitle(stringResource(R.string.detail_ingredients))
-        ingredients.forEachIndexed { index, ingredient ->
-            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            IngredientRow(ingredient)
+        BoxWithConstraints {
+            // Grows with the font size, but leaves the name at least 60% of the row.
+            val quantityWidth = min(
+                QuantityColumn * LocalDensity.current.fontScale.coerceAtLeast(1f),
+                maxWidth * 0.4f,
+            )
+            Column {
+                ingredients.forEachIndexed { index, ingredient ->
+                    if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    IngredientRow(ingredient, quantityWidth)
+                }
+            }
         }
     }
 }
 
 /** Quantity in a fixed column so the names line up; "to taste" when there is none. */
 @Composable
-private fun IngredientRow(ingredient: Ingredient) {
+private fun IngredientRow(ingredient: Ingredient, quantityWidth: Dp) {
     val quantity = formatQuantity(ingredient.quantity, ingredient.unit)
     Row(
         verticalAlignment = Alignment.Top,
@@ -290,7 +300,7 @@ private fun IngredientRow(ingredient: Ingredient) {
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
-            modifier = Modifier.widthIn(min = QuantityColumn).padding(end = 12.dp),
+            modifier = Modifier.width(quantityWidth).padding(end = 12.dp),
         )
         Text(
             text = ingredient.name,
@@ -340,33 +350,6 @@ private fun StepRow(number: Int, text: String) {
     }
 }
 
-@Composable
-private fun ErrorMessage(onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .widthIn(max = 360.dp)
-            .padding(horizontal = 32.dp, vertical = 24.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.detail_error_title),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.detail_error_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(20.dp))
-        Button(onClick = onRetry) { Text(stringResource(R.string.error_retry)) }
-    }
-}
-
 /** "4 servings · Vegan · Dairy-free": every diet the data gives, not only the first. */
 @Composable
 private fun recipeFacts(recipe: Recipe): String {
@@ -381,5 +364,5 @@ private fun recipeFacts(recipe: Recipe): String {
         if (DietaryAttribute.GLUTEN_FREE in diets) add(stringResource(R.string.diet_gluten_free))
         if (DietaryAttribute.DAIRY_FREE in diets) add(stringResource(R.string.diet_dairy_free))
     }
-    return facts.joinToString(" · ")
+    return facts.joinToString(stringResource(R.string.facts_separator))
 }

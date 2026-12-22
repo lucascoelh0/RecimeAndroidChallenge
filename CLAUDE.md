@@ -121,9 +121,12 @@ com.lcoelho.recime
   ui/
     recipelist/
     recipedetail/
+    common/          composables both screens use (photo, message state, Back)
     navigation/
     theme/
 ```
+
+A composable moves to `ui/common` only once a second screen uses it.
 
 ### Recipe model
 
