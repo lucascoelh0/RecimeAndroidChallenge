@@ -11,3 +11,6 @@ local.properties
 
 # Claude Code: personal settings stay local
 .claude/settings.local.json
+
+# Working files of the impeccable design skill; kept locally, not published.
+.impeccable/
