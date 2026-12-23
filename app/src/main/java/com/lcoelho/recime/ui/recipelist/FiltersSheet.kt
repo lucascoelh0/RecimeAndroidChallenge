@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -34,10 +35,10 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.RangeSliderState
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +55,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -166,9 +168,17 @@ internal fun FiltersSheetContent(
                 }
             }
 
+            // The whole row is the switch: TalkBack reads its title and hint, and a tap
+            // anywhere on it toggles.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.heightIn(min = 64.dp),
+                modifier = Modifier
+                    .heightIn(min = 64.dp)
+                    .toggleable(
+                        value = query.vegetarianOnly,
+                        role = Role.Switch,
+                        onValueChange = onVegetarianToggle,
+                    ),
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.filters_vegetarian), style = MaterialTheme.typography.bodyLarge)
@@ -178,7 +188,7 @@ internal fun FiltersSheetContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Switch(checked = query.vegetarianOnly, onCheckedChange = onVegetarianToggle)
+                Switch(checked = query.vegetarianOnly, onCheckedChange = null)
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
