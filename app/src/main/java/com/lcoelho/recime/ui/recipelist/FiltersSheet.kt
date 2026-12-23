@@ -40,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -240,8 +241,12 @@ private fun ServingsSlider(min: Int?, max: Int?, onChange: (min: Int?, max: Int?
         )
     }
     // The query is the source of truth: a reset or a removed chip moves the thumbs.
-    sliderState.startValue = range.start
-    sliderState.endValue = range.endInclusive
+    // Written in an effect keyed on the range, never during composition, and only
+    // when the range changes.
+    LaunchedEffect(range) {
+        sliderState.startValue = range.start
+        sliderState.endValue = range.endInclusive
+    }
     RangeSlider(
         state = sliderState,
         onValueChange = { value ->
