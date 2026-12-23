@@ -104,6 +104,18 @@ class RecipeListContentTest {
     }
 
     @Test
+    fun `an ingredient typed but not added is added when the sheet closes`() {
+        show(RecipeListUiState(results = RecipeResults.Content(listOf(RISOTTO))))
+
+        rule.onNodeWithContentDescription("Filters").performClick()
+        rule.onAllNodes(hasText("Add an ingredient"))[0].performTextInput("leek")
+        rule.onAllNodes(hasText("Add an ingredient"))[0].performTextInput("cream")
+        rule.onNodeWithText("Show 1 recipe").performClick()
+
+        assertEquals(listOf("include+:leek", "exclude+:cream"), events)
+    }
+
+    @Test
     fun `the error offers a retry`() {
         show(RecipeListUiState(results = RecipeResults.Error))
 

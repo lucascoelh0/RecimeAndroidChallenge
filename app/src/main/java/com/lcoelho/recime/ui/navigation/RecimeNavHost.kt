@@ -13,7 +13,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object RecipeListRoute
 
-/** [recipeId] is read by name in RecipeDetailViewModel (RECIPE_ID_ARG). */
 @Serializable
 data class RecipeDetailRoute(val recipeId: String)
 

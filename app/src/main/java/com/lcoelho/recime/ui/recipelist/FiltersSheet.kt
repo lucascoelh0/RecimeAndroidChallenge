@@ -41,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -88,8 +89,17 @@ internal fun FiltersSheet(
     onInstructionsTextChange: (String) -> Unit,
     onReset: () -> Unit,
 ) {
+    // The ingredient fields' text lives here, so closing the sheet in any way (the
+    // button, Back, a swipe or the scrim) adds what was typed instead of dropping it.
+    var includeDraft by rememberSaveable { mutableStateOf("") }
+    var excludeDraft by rememberSaveable { mutableStateOf("") }
+    val close = {
+        if (includeDraft.isNotBlank()) onIncludeIngredientAdd(includeDraft)
+        if (excludeDraft.isNotBlank()) onExcludeIngredientAdd(excludeDraft)
+        onDismiss()
+    }
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = close,
         // Opens fully expanded: no half-open stop.
         sheetState = rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
@@ -100,7 +110,11 @@ internal fun FiltersSheet(
         FiltersSheetContent(
             query = query,
             resultCount = resultCount,
-            onDone = onDismiss,
+            includeDraft = includeDraft,
+            onIncludeDraftChange = { includeDraft = it },
+            excludeDraft = excludeDraft,
+            onExcludeDraftChange = { excludeDraft = it },
+            onDone = close,
             onVegetarianToggle = onVegetarianToggle,
             onServingsChange = onServingsChange,
             onIncludeIngredientAdd = onIncludeIngredientAdd,
@@ -113,11 +127,18 @@ internal fun FiltersSheet(
     }
 }
 
-/** Every change applies at once; the button only closes the sheet. */
+/**
+ * Every change applies at once; the button closes the sheet. The ingredient fields'
+ * text is hoisted so the caller can add it when the sheet closes.
+ */
 @Composable
 internal fun FiltersSheetContent(
     query: SearchQuery,
     resultCount: Int?,
+    includeDraft: String,
+    onIncludeDraftChange: (String) -> Unit,
+    excludeDraft: String,
+    onExcludeDraftChange: (String) -> Unit,
     onDone: () -> Unit,
     onVegetarianToggle: (Boolean) -> Unit,
     onServingsChange: (min: Int?, max: Int?) -> Unit,
@@ -177,6 +198,8 @@ internal fun FiltersSheetContent(
             SectionLabel(stringResource(R.string.filters_include))
             IngredientEditor(
                 ingredients = query.includeIngredients,
+                draft = includeDraft,
+                onDraftChange = onIncludeDraftChange,
                 struck = false,
                 onAdd = onIncludeIngredientAdd,
                 onRemove = onIncludeIngredientRemove,
@@ -185,6 +208,8 @@ internal fun FiltersSheetContent(
             SectionLabel(stringResource(R.string.filters_exclude))
             IngredientEditor(
                 ingredients = query.excludeIngredients,
+                draft = excludeDraft,
+                onDraftChange = onExcludeDraftChange,
                 struck = true,
                 onAdd = onExcludeIngredientAdd,
                 onRemove = onExcludeIngredientRemove,
@@ -250,8 +275,12 @@ private fun ServingsSlider(min: Int?, max: Int?, onChange: (min: Int?, max: Int?
         )
     }
     // The query is the source of truth: a reset or a removed chip moves the thumbs.
-    sliderState.startValue = range.start
-    sliderState.endValue = range.endInclusive
+    // Written in an effect keyed on the range, never during composition, and only
+    // when the range changes.
+    LaunchedEffect(range) {
+        sliderState.startValue = range.start
+        sliderState.endValue = range.endInclusive
+    }
     RangeSlider(
         state = sliderState,
         onValueChange = { value ->
@@ -308,18 +337,19 @@ private fun ServingsTrack(state: RangeSliderState) {
 @Composable
 private fun IngredientEditor(
     ingredients: Set<String>,
+    draft: String,
+    onDraftChange: (String) -> Unit,
     struck: Boolean,
     onAdd: (String) -> Unit,
     onRemove: (String) -> Unit,
 ) {
-    var draft by rememberSaveable { mutableStateOf("") }
     val submit = {
         onAdd(draft)
-        draft = ""
+        onDraftChange("")
     }
     OutlinedTextField(
         value = draft,
-        onValueChange = { draft = it },
+        onValueChange = onDraftChange,
         placeholder = { Text(stringResource(R.string.filters_ingredient_hint)) },
         trailingIcon = {
             if (draft.isNotBlank()) {

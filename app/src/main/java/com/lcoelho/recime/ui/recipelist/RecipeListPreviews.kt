@@ -112,6 +112,10 @@ private fun FiltersSheetPreview() {
             FiltersSheetContent(
                 query = filteredQuery.copy(instructionsText = "oven"),
                 resultCount = 3,
+                includeDraft = "",
+                onIncludeDraftChange = {},
+                excludeDraft = "",
+                onExcludeDraftChange = {},
                 onDone = {},
                 onVegetarianToggle = {},
                 onServingsChange = { _, _ -> },

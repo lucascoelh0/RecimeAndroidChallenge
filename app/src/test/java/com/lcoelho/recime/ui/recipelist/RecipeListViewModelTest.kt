@@ -1,5 +1,6 @@
 package com.lcoelho.recime.ui.recipelist
 
+import androidx.lifecycle.SavedStateHandle
 import com.lcoelho.recime.data.RecipeRepository
 import com.lcoelho.recime.data.remote.RecipeApi
 import com.lcoelho.recime.data.remote.dto.RecipeDto
@@ -29,7 +30,9 @@ class RecipeListViewModelTest {
 
     private val api = RecordingApi()
 
-    private fun viewModel() = RecipeListViewModel(RecipeRepository(api))
+    private val savedState = SavedStateHandle()
+
+    private fun viewModel() = RecipeListViewModel(savedState, RecipeRepository(api))
 
     private val RecipeListViewModel.results get() = uiState.value.results
     private val RecipeListViewModel.query get() = uiState.value.query
@@ -40,6 +43,25 @@ class RecipeListViewModelTest {
     /** Creates the ViewModel and lets its first search finish. */
     private fun TestScope.loadedViewModel(): RecipeListViewModel =
         viewModel().also { advanceUntilIdle() }
+
+    @Test
+    fun `the query survives the process being recreated`() = runTest {
+        val before = loadedViewModel()
+        before.onQueryChange("soup")
+        before.onVegetarianToggle(true)
+        before.onServingsChange(2, 4)
+        before.onIncludeIngredientAdd("leek")
+        before.onExcludeIngredientAdd("cream")
+        before.onInstructionsTextChange("oven")
+        advanceUntilIdle()
+
+        // A new ViewModel over the same saved state, as after process death.
+        val after = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(before.query, after.query)
+        assertEquals(after.query, api.queries.last())
+    }
 
     @Test
     fun `starts in Loading and loads every recipe with an empty query`() = runTest {

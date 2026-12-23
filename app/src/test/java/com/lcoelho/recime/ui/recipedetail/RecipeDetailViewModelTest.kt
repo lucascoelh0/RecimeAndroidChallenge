@@ -1,12 +1,14 @@
 package com.lcoelho.recime.ui.recipedetail
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.navigation.testing.invoke
 import com.lcoelho.recime.data.RecipeRepository
 import com.lcoelho.recime.data.remote.RecipeApi
 import com.lcoelho.recime.data.remote.RecipeNotFoundException
 import com.lcoelho.recime.data.remote.dto.RecipeDto
 import com.lcoelho.recime.model.SearchQuery
 import com.lcoelho.recime.testing.MainDispatcherRule
+import com.lcoelho.recime.ui.navigation.RecipeDetailRoute
 import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -17,9 +19,13 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import kotlin.time.Duration.Companion.milliseconds
 
+/** Robolectric: the typed route is stored in the SavedStateHandle as Android saved state. */
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
 class RecipeDetailViewModelTest {
 
     @get:Rule
@@ -28,7 +34,7 @@ class RecipeDetailViewModelTest {
     private val api = FakeApi()
 
     private fun viewModel(id: String = RISOTTO.id) = RecipeDetailViewModel(
-        savedStateHandle = SavedStateHandle(mapOf(RECIPE_ID_ARG to id)),
+        savedStateHandle = SavedStateHandle(route = RecipeDetailRoute(id)),
         repository = RecipeRepository(api),
     )
 

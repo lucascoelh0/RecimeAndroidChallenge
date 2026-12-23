@@ -123,12 +123,13 @@ com.lcoelho.recime
 I built this with Claude Code as a pair, not as an autopilot. The rules I set for it are in [`CLAUDE.md`](CLAUDE.md).
 
 - **I made the design decisions.** That covers architecture, libraries, search rules and every visual choice. The AI proposed options with tradeoffs and waited for my answer.
-- **Small, reviewed slices.** The work went in as 14 pull requests, each kept to one feature or fix. I reviewed every one before it was merged.
+- **Small, reviewed slices.** The work went in as small pull requests, each kept to one feature or fix. I reviewed every one before it was merged.
 - **Tests first for search.** The matching rules were agreed as test cases, written and seen to fail, and only then implemented. The accent-insensitive search went this way in [PR 11](https://github.com/lucascoelh0/RecimeAndroidChallenge/pull/11).
 - **Review passes.**
   - A read-only `compose-reviewer` subagent (in `.claude/agents/`) checked the code PRs for Compose idioms and for drift from `CLAUDE.md`.
   - A design review checked the screens against the product brief in [`PRODUCT.md`](PRODUCT.md).
   - I decided on each finding.
+  - Before the repository went public, the same subagent reviewed the whole codebase for serious problems only. It found eight, and each was fixed with a test where one could show it. Examples: the search was lost when Android recreated the process, the vegetarian switch had no TalkBack label, and the fake server filtered on the main thread.
 - **Checks before every commit.** `assembleDebug`, `testDebugUnitTest` and `lintDebug`, plus a look at the change on an emulator when it was visual.
 - **Catching the AI's mistakes.**
   - A retry test passed even with the fix removed, so it was rewritten until it failed without the fix.
